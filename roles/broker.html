@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2024 A 股全景与行业风控态势监控大屏 — 证券公司投研风控系统</title>
+  <link rel="stylesheet" href="../assets/base-theme.css" />
+  <style>
+    /* 证券公司 PC 深色高对比监控大屏专属紧凑排版与语义防冲突配色变量（R04 / R11 / R12 / R14 / R28） */
+    body.broker-dark {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-alt: #1e293b;
+      --border: #273549;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --up: #f87171;
+      --down: #34d399;
+      --alert: #f59e0b;
+      --alert-text: #fcd34d;
+      --alert-soft: rgba(245, 158, 11, 0.14);
+      --alert-border: rgba(245, 158, 11, 0.55);
+      --focus-ring: #38bdf8;
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --warn-border: #f59e0b;
+      --warn-text: #fcd34d;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      background: var(--bg);
+      color: var(--text);
+    }
+    /* 色盲友好模式在深色大屏下的专属语义色隔离（R11 + R14 + R15）：
+       上涨=暖橙(#fb923c) / 下跌=高对比亮蓝(#60a5fa, 对比度>7.5:1) / 风控告警=亮洋红(#e879f9)+虚线强调 */
+    html[data-colorblind="true"] body.broker-dark {
+      --up: #fb923c;
+      --down: #60a5fa;
+      --alert: #e879f9;
+      --alert-text: #f5d0fe;
+      --alert-soft: rgba(232, 121, 249, 0.16);
+      --alert-border: rgba(232, 121, 249, 0.68);
+      --focus-ring: #f8fafc;
+      --warn-bg: rgba(232, 121, 249, 0.16);
+      --warn-border: #e879f9;
+      --warn-text: #f5d0fe;
+    }
+    body.broker-dark .topbar,
+    body.broker-dark .kpi-card,
+    body.broker-dark .vis-card,
+    body.broker-dark .status-strip,
+    body.broker-dark .rationale-drawer,
+    body.broker-dark .page-footer {
+      background: var(--panel);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    body.broker-dark .btn,
+    body.broker-dark .rationale-item {
+      background: var(--panel-alt);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    body.broker-dark .btn.active,
+    body.broker-dark .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b1120;
+      font-weight: 700;
+    }
+    body.broker-dark .btn.active:hover,
+    body.broker-dark .btn-primary:hover {
+      color: #0b1120;
+    }
+    body.broker-dark .page-shell {
+      max-width: 1580px;
+      padding: 14px 20px 36px;
+    }
+    body.broker-dark .topbar {
+      padding: 10px 20px;
+      background: rgba(17, 24, 39, 0.96);
+      backdrop-filter: blur(8px);
+    }
+    .topbar h1 {
+      font-size: 18px;
+      letter-spacing: 0.01em;
+    }
+    .control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12.5px;
+    }
+    .status-metrics {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: var(--text-muted);
+    }
+    .status-metrics strong {
+      color: var(--text);
+      font-family: var(--font-mono);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+    }
+    .status-pill.alert {
+      background: var(--alert-soft);
+      border-color: var(--alert-border);
+      color: var(--alert-text);
+    }
+    html[data-colorblind="true"] .status-pill.alert {
+      border-style: dashed;
+    }
+    .status-pill.focus {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: var(--accent);
+    }
+    .status-pill.month {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px dashed var(--focus-ring);
+      color: #e0f2fe;
+      cursor: pointer;
+    }
+    html[data-colorblind="true"] .status-pill.month {
+      background: rgba(232, 121, 249, 0.14);
+      border-color: #f8fafc;
+      color: #f8fafc;
+    }
+    .phase-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .phase-group .btn {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    .kpi-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 1280px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi-card {
+      padding: 11px 13px;
+    }
+    .kpi-value {
+      font-size: 20px;
+    }
+    .kpi-card.kpi-alert {
+      border-color: var(--alert-border);
+      background: linear-gradient(180deg, var(--alert-soft), var(--panel));
+    }
+    html[data-colorblind="true"] .kpi-card.kpi-alert {
+      border-style: dashed;
+    }
+    .view-grid {
+      gap: 14px;
+    }
+    .vis-card {
+      padding: 14px 16px;
+      gap: 8px;
+    }
+    .chart-treemap { height: 550px; }
+    .chart-risk { height: 290px; }
+    .chart-trend { height: 520px; }
+    .chart-heatmap { height: 420px; }
+
+    /* 风控阈值滑块与告警线索排查列表（R11 / R12 / R23 / R24） */
+    .risk-sliders {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-muted);
+    }
+    .slider-head strong {
+      color: var(--alert-text);
+      font-family: var(--font-mono);
+    }
+    .slider-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--alert);
+      cursor: pointer;
+    }
+    .alert-audit-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .alert-audit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--alert-text);
+      font-weight: 600;
+    }
+    .export-feedback {
+      font-size: 11px;
+      color: #38bdf8;
+      font-weight: 500;
+    }
+    .alert-audit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 205px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .alert-audit-card {
+      text-align: left;
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--alert-border);
+      border-left: 3px solid var(--alert);
+      background: var(--alert-soft);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: var(--font-sans);
+    }
+    html[data-colorblind="true"] .alert-audit-card {
+      border-style: dashed;
+      border-left-style: solid;
+    }
+    .alert-audit-card:hover,
+    .alert-audit-card.selected {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--focus-ring);
+      border-left-color: var(--focus-ring);
+    }
+    .alert-audit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+    .alert-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--alert-soft);
+      border: 1px solid var(--alert-border);
+      color: var(--alert-text);
+      margin-left: 4px;
+    }
+    /* 视图 3 月份快选联动条（R24 / R26 / R27） */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-subtle);
+    }
+    .month-chip {
+      padding: 2px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .month-chip:hover {
+      border-color: var(--focus-ring);
+      color: var(--text);
+    }
+    .month-chip.active {
+      background: var(--alert-soft);
+      border: 1px dashed var(--focus-ring);
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .month-chip.clear-btn {
+      border-style: dashed;
+      color: var(--text-subtle);
+    }
+    .alert-audit-dates {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      margin-bottom: 4px;
+    }
+    .alert-audit-leaders {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+      font-size: 11px;
+    }
+    .leader-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+    .leader-pill strong { color: var(--text); font-family: var(--font-sans); }
+    .leader-missing {
+      font-size: 11px;
+      color: var(--text-subtle);
+      font-style: italic;
+    }
+    .btn-export {
+      padding: 5px 9px;
+      font-size: 11.5px;
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+    .btn-export:hover {
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .sector-detail-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 9px 14px;
+      margin-bottom: 12px;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-left: 4px solid var(--accent);
+      border-radius: 9px;
+      font-size: 12.5px;
+    }
+    .sector-detail-strip.visible {
+      display: flex;
+    }
+    .leader-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      margin-left: 4px;
+    }
+    .toggle-pill {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--panel-alt);
+    }
+    .toggle-pill button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 9px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .toggle-pill button.active {
+      background: var(--accent);
+      color: #0b1120;
+      font-weight: 700;
+    }
+    .legend-hint {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+  </style>
+</head>
+<body class="broker-dark">
+  <header class="topbar">
+    <div class="topbar-title-wrap">
+      <span class="role-badge">证券公司 · 晨会风险观察</span>
+      <h1 id="pageTitle">2024 年 A 股指数与 12 个选取行业的风控观察（上证 +12.67%｜沪深300 +14.68%｜日均成交 10,513 亿元）</h1>
+      <p class="subtitle">覆盖 2024-01-02 至 2024-12-31 共 242 个真实交易日；选取的 12 个行业市值快照；拖动走势图时间轴或点击任意行业可跨视图实时重算联动</p>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="../index.html">← 对比门户</a>
+      <button class="btn" id="btnColorblind" type="button">色盲友好模式（橙涨/蓝跌）</button>
+      <button class="btn" id="btnResetAll" type="button">重置全部筛选</button>
+      <button class="btn btn-primary" id="btnRationale" type="button">查看设计理由卡</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- 全局态势状态条 + 阶段快切（R21 阶段拆解观察阶段差异 / R27 缩小执行与评估鸿沟） -->
+    <section class="control-bar" id="statusStrip" aria-live="polite">
+      <div class="status-metrics">
+        <div>监控区间：<strong id="statusRange">2024-01-02 至 2024-12-31（242 交易日）</strong></div>
+        <span class="status-pill focus" id="statusFocus">聚焦行业：全部 12 组行业</span>
+        <span class="status-pill alert" id="statusAlert">风控告警：加载中...</span>
+        <button type="button" class="status-pill month" id="statusMonth" style="display:none;" title="点击取消视图 2 月份高亮背景"></button>
+      </div>
+      <div class="phase-group" role="group" aria-label="快捷时间阶段切换">
+        <button class="btn active" data-phase="full" type="button">2024 全年</button>
+        <button class="btn" data-phase="pre924" type="button">9·24 政策前</button>
+        <button class="btn" data-phase="post924" type="button">9·24 政策后</button>
+        <button class="btn" data-phase="q1" type="button">Q1 探底修复</button>
+        <button class="btn" data-phase="q4" type="button">Q4 放量震荡</button>
+      </div>
+    </section>
+
+    <!-- 选中行业按需详情条（R25 Details-on-demand / R26 点击联动反馈） -->
+    <section class="sector-detail-strip" id="sectorDetailStrip" aria-live="polite">
+      <div id="sectorDetailText"></div>
+      <button class="btn" id="btnClearSector" type="button">取消行业锁定</button>
+    </section>
+
+    <!-- 顶部 6 张专业风控 KPI 概览卡（R25 先概览） -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- 四视图联动监控大屏网格（R04 / R12 / R26） -->
+    <section class="view-grid">
+      <!-- 视图 1：首屏左上 12 个选取的行业市值与涨跌全景矩形树图 -->
+      <article class="vis-card col-7" data-view-card="view1">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title">视图 1：12 组行业市值结构与区间涨跌全景（矩形树图）</h2>
+            <p class="vis-card-sub" id="subView1">面积 = 行业总市值快照（亿元）；颜色 = 区间涨跌幅（%）；琥珀边框 ⚠ = 触发风控阈值告警</p>
+          </div>
+          <div class="vis-controls">
+            <div class="toggle-pill" id="basisToggle" role="group" aria-label="全年涨跌基准切换">
+              <button type="button" class="active" data-basis="prevYear" title="较 2023-12-29 收盘自然年口径">较2023年末</button>
+              <button type="button" data-basis="jan2" title="较 2024-01-02 首日收盘口径">较首日收盘</button>
+            </div>
+            <button class="btn" id="btnOnlyAlert" type="button" aria-pressed="false">仅高亮告警板块</button>
+          </div>
+        </div>
+        <div id="chartTreemap" class="chart-box chart-treemap" role="img" aria-label="2024年A股12个选取的行业市值与涨跌幅矩形树图"></div>
+        <div id="alt1"></div>
+      </article>
+
+      <!-- 视图 4：首屏右上 风控异常阈值告警与精确指标水平排序条形图（与树图格式塔邻近配对，补足面积比较精度 R08/R09/R12） -->
+      <article class="vis-card col-5" data-view-card="view4">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title">视图 4：风控异常阈值告警和行业指标排行（零基线条形图）</h2>
+            <p class="vis-card-sub" id="subView4">严格零基线精确排序，弥补矩形树图面积感知低估；拖动滑块实时调节告警线</p>
+          </div>
+          <div class="vis-controls">
+            <div class="toggle-pill" id="riskMetricToggle" role="group" aria-label="排序指标切换">
+              <button type="button" class="active" data-metric="dd">最大回撤</button>
+              <button type="button" data-metric="vol">年化波动</button>
+              <button type="button" data-metric="ret">区间涨跌</button>
+            </div>
+            <button class="btn btn-export" id="btnExportAlertCsv" type="button" title="导出当前监控区间与阈值下的风控告警清单 CSV">导出告警清单 CSV</button>
+          </div>
+        </div>
+        <div class="risk-sliders">
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="sliderDd">最大回撤告警线</label>
+              <strong id="valDd">≥ 25%</strong>
+            </div>
+            <input id="sliderDd" type="range" min="10" max="35" step="1" value="25" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="sliderVol">年化波动率告警线</label>
+              <strong id="valVol">≥ 35%</strong>
+            </div>
+            <input id="sliderVol" type="range" min="15" max="45" step="1" value="35" />
+          </div>
+        </div>
+        <div id="chartRisk" class="chart-box chart-risk" role="img" aria-label="12个行业风控最大回撤、年化波动率与涨跌幅零基线水平排序条形图"></div>
+        <div class="alert-audit-wrap" aria-label="触发风控告警行业的回撤峰谷日期与真实龙头股排查列表">
+          <div class="alert-audit-head">
+            <span id="alertAuditTitle">⚠ 告警行业峰谷回撤与龙头排查（点击锁定联动）</span>
+            <span id="exportFeedback" class="export-feedback" aria-live="polite"></span>
+          </div>
+          <div class="alert-audit-list" id="alertAuditList"></div>
+        </div>
+        <div id="alt4"></div>
+      </article>
+
+      <!-- 视图 2：全宽 主要宽基指数标准化净值与两市总成交额/涨跌广度（上下三面板独立坐标轴，彻底规避双Y轴 R20） -->
+      <article class="vis-card col-12" data-view-card="view2">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title">视图 2：主要宽基指数净值、沪深两市总成交额与涨跌广度（上下分面板联动）</h2>
+            <p class="vis-card-sub" id="subView2">上面板为同基准标准化净值（基期=100，非零起点）；中/下面板为严格零基线两市成交额（亿元）与市场涨跌广度；拖动底部滑块同步重算全页指标</p>
+          </div>
+          <div class="vis-controls">
+            <div class="toggle-pill" id="breadthToggle" role="group" aria-label="市场涨跌广度口径切换">
+              <button type="button" class="active" data-breadth="sector12">广度：12组行业</button>
+              <button type="button" data-breadth="pool18">广度：18核心龙头</button>
+            </div>
+            <div class="legend-hint" id="trendLegendHint">
+              <span><span class="swatch" style="background:#f59e0b;"></span>虚线：2024-09-24 政策节点</span>
+              <span><span class="swatch" style="background:#facc15;"></span>点击任意行业可叠加走势对照</span>
+            </div>
+          </div>
+        </div>
+        <div id="chartTrend" class="chart-box chart-trend" role="img" aria-label="2024年主要宽基指数标准化净值、沪深两市每日总成交额与市场涨跌广度上下分面板走势图"></div>
+        <div id="alt2"></div>
+      </article>
+
+      <!-- 视图 3：全宽 12 组行业 × 12 月份轮动热力图 -->
+      <article class="vis-card col-12" data-view-card="view3">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title">视图 3：12 组行业 × 12 个月轮动强弱热力图（%）</h2>
+            <p class="vis-card-sub" id="subView3">发散色阶对称截断于 [-25%, +25%]（0% 为中性深灰，无彩虹色板）；支持仅高亮告警行业降噪，点击月份列或单元格可在视图 2 高亮该月区间</p>
+          </div>
+          <div class="vis-controls">
+            <div class="toggle-pill" id="heatAlertFilterToggle" role="group" aria-label="热力图告警行业聚焦切换">
+              <button type="button" class="active" data-heat-filter="all">显示全部 12 组行业</button>
+              <button type="button" data-heat-filter="alert">仅高亮触发告警行业</button>
+            </div>
+            <span style="font-size:12px;color:var(--text-subtle);">纵轴排序：</span>
+            <div class="toggle-pill" id="heatSortToggle" role="group" aria-label="热力图纵轴行业排序方式">
+              <button type="button" class="active" data-sort="retPrevYear">按全年涨跌</button>
+              <button type="button" data-sort="retPost924">按9·24后涨幅</button>
+              <button type="button" data-sort="totalMcapYi">按总市值</button>
+              <button type="button" data-sort="maxDrawdown">按最大回撤</button>
+            </div>
+          </div>
+        </div>
+        <div class="month-bar" id="heatMonthBar" aria-label="点击月份在视图2走势图高亮对应背景区间"></div>
+        <div id="chartHeatmap" class="chart-box chart-heatmap" role="img" aria-label="2024年12个行业1月至12月月度涨跌幅轮动热力图"></div>
+        <div id="alt3"></div>
+      </article>
+    </section>
+
+    <footer class="page-footer" id="pageFooter"></footer>
+  </main>
+
+  <script src="../libs/echarts.min.js"></script>
+  <script src="../data/dataset.js"></script>
+  <script src="../assets/common-utils.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const DS = window.STOCK_DATASET;
+      if (!DS) {
+        document.body.innerHTML = "<p style='padding:24px;color:#f8fafc;'>未加载到 ../data/dataset.js 真实数据集。</p>";
+        return;
+      }
+
+      const DATES = DS.dates;
+      const MONTHS = DS.months;
+      const SECTORS = DS.sectors;
+      const INDICES = DS.market.indices;
+      const INDEX_KEYS = ["sh000300", "sh000001", "sz399006", "sh000688", "sz399001", "csi_auto"];
+      const IDX_924 = DATES.indexOf("2024-09-24"); // 176
+      const IDX_923 = DATES.indexOf("2024-09-23"); // 175
+      const IDX_Q1_END = DATES.indexOf("2024-03-29");
+      const IDX_Q4_START = DATES.indexOf("2024-10-08");
+      const TOTAL_MCAP = SECTORS.reduce(function (acc, s) { return acc + s.totalMcapYi; }, 0);
+
+      // 全局交互状态
+      const state = {
+        startIdx: 0,
+        endIdx: DATES.length - 1,
+        phase: "full",
+        basis: "prevYear",       // prevYear | jan2 (仅在 startIdx===0 时生效)
+        selectedSectorId: null,  // 跨视图点击联动的行业 ID
+        selectedMonth: null,     // 热力图点击联动的月份列（如 "2024-01"），在视图 2 高亮背景区间
+        ddThreshold: 25,         // 最大回撤告警阈值(%)
+        volThreshold: 35,        // 年化波动率告警阈值(%)
+        onlyHighlightAlert: false,
+        heatOnlyAlert: false,    // 视图 3 Focus+Context：仅高亮触发告警行业
+        riskMetric: "dd",        // dd | vol | ret
+        breadthMode: "sector12", // sector12 | pool18
+        heatSort: "retPrevYear", // retPrevYear | retPost924 | totalMcapYi | maxDrawdown
+      };
+
+      // 初始化 4 个 ECharts 实例
+      const chartTreemap = echarts.init(document.getElementById("chartTreemap"));
+      const chartRisk = echarts.init(document.getElementById("chartRisk"));
+      const chartTrend = echarts.init(document.getElementById("chartTrend"));
+      const chartHeatmap = echarts.init(document.getElementById("chartHeatmap"));
+      VisKit.bindAutoResize([chartTreemap, chartRisk, chartTrend, chartHeatmap]);
+
+      // 深色大屏语义色系统（R11 / R13 / R14 / R15 / R16）：
+      // 开启色盲安全模式时，上涨=暖橙(#ea580c)、下跌=高对比亮蓝(#38bdf8)、风控告警=亮洋红(#e879f9)+虚线强调，彻底避免橙/琥珀冲突
+      function getDeskTheme() {
+        const cb = VisKit.isColorblind();
+        return {
+          cb: cb,
+          upBar: cb ? "#ea580c" : "#C93B3B",
+          downBar: cb ? "#38bdf8" : "#1C8A5C",
+          alert: cb ? "#e879f9" : "#f59e0b",
+          alertText: cb ? "#f5d0fe" : "#fcd34d",
+          alertBorderType: cb ? "dashed" : "solid",
+          focusRing: cb ? "#f8fafc" : "#38bdf8",
+          focusLine: cb ? "#fde047" : "#facc15",
+          normalBar: cb ? "#64748b" : "#3b82f6",
+          policyLine: cb ? "#e2e8f0" : "#f59e0b",
+          policyText: cb ? "#f8fafc" : "#fcd34d",
+          policyShade: cb ? "rgba(226, 232, 240, 0.06)" : "rgba(245, 158, 11, 0.06)",
+          monthShade: cb ? "rgba(232, 121, 249, 0.17)" : "rgba(56, 189, 248, 0.16)",
+          monthBorder: cb ? "#f8fafc" : "#38bdf8",
+          diverging: cb
+            ? ["#1d4ed8", "#38bdf8", "#243045", "#ea580c", "#9a3412"]
+            : ["#0f5132", "#1c8a5c", "#243045", "#c93b3b", "#991b1b"],
+        };
+      }
+
+      // 根据真实交易日序列计算任意自然月("YYYY-MM")的首尾交易日与索引
+      function getMonthDateBounds(monthStr) {
+        if (!monthStr) return null;
+        let first = -1;
+        let last = -1;
+        for (let i = 0; i < DATES.length; i++) {
+          if (DATES[i].indexOf(monthStr + "-") === 0) {
+            if (first === -1) first = i;
+            last = i;
+          }
+        }
+        if (first === -1) return null;
+        return { month: monthStr, startIdx: first, endIdx: last, startDate: DATES[first], endDate: DATES[last] };
+      }
+
+      // 线性插值发散色（保证矩形树图和热力图色阶语义严格一致，R12 相似性 / R13 发散色板）
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        return [
+          parseInt(clean.slice(0, 2), 16),
+          parseInt(clean.slice(2, 4), 16),
+          parseInt(clean.slice(4, 6), 16),
+        ];
+      }
+      function interpColor(val, limit) {
+        const stops = getDeskTheme().diverging;
+        const clamped = Math.max(-limit, Math.min(limit, val));
+        const t = (clamped + limit) / (2 * limit); // 0..1
+        const scaled = t * (stops.length - 1);
+        const i = Math.min(stops.length - 2, Math.floor(scaled));
+        const frac = scaled - i;
+        const c1 = hexToRgb(stops[i]);
+        const c2 = hexToRgb(stops[i + 1]);
+        const r = Math.round(c1[0] + (c2[0] - c1[0]) * frac);
+        const g = Math.round(c1[1] + (c2[1] - c1[1]) * frac);
+        const b = Math.round(c1[2] + (c2[2] - c1[2]) * frac);
+        return "rgb(" + r + "," + g + "," + b + ")";
+      }
+
+      // 区间统计精确重算（与 dataset.json 公式 100% 对齐，R23）
+      function calcSeriesStats(item, s, e, basis) {
+        const nav = item.navSeries;
+        const pct = item.dailyPctSeries;
+        const isFull = s === 0 && e === DATES.length - 1;
+        const isPre924 = s === 0 && e === IDX_923;
+        const isPost924 = s === IDX_924 && e === DATES.length - 1;
+
+        // 基期净值（含首日涨跌口径）
+        let baseNav;
+        if (s === 0) {
+          baseNav = basis === "prevYear" ? nav[0] / (1 + pct[0] / 100) : nav[0];
+        } else {
+          baseNav = nav[s - 1];
+        }
+
+        let ret;
+        if (isFull && basis === "prevYear") ret = item.retPrevYear;
+        else if (isFull && basis === "jan2") ret = item.retJan2;
+        else if (isPre924 && basis === "prevYear") ret = item.retPre924;
+        else if (isPost924) ret = item.retPost924;
+        else ret = ((nav[e] / baseNav) - 1) * 100;
+
+        // 区间年化波动率（样本标准差 * sqrt(242)）
+        let annVol;
+        if (isFull) {
+          annVol = item.annVol;
+        } else {
+          const slice = pct.slice(s, e + 1);
+          if (slice.length < 2) {
+            annVol = 0;
+          } else {
+            const mean = slice.reduce(function (a, b) { return a + b; }, 0) / slice.length;
+            const variance = slice.reduce(function (a, b) { return a + Math.pow(b - mean, 2); }, 0) / (slice.length - 1);
+            annVol = Math.sqrt(variance) * Math.sqrt(242);
+          }
+        }
+
+        // 区间最大回撤及峰谷日期
+        let maxDd = 0;
+        let peakVal = -Infinity;
+        let peakIdx = s;
+        let ddPeakIdx = s;
+        let ddTroughIdx = s;
+        if (isFull && item.maxDrawdown !== undefined) {
+          maxDd = item.maxDrawdown;
+          ddPeakIdx = item.maxDdPeakDate ? DATES.indexOf(item.maxDdPeakDate) : s;
+          ddTroughIdx = item.maxDdTroughDate ? DATES.indexOf(item.maxDdTroughDate) : e;
+        } else {
+          for (let i = s; i <= e; i++) {
+            if (nav[i] > peakVal) {
+              peakVal = nav[i];
+              peakIdx = i;
+            }
+            const dd = (nav[i] / peakVal - 1) * 100;
+            if (dd < maxDd) {
+              maxDd = dd;
+              ddPeakIdx = peakIdx;
+              ddTroughIdx = i;
+            }
+          }
+        }
+
+        return {
+          ret: Number(ret.toFixed(2)),
+          annVol: Number(annVol.toFixed(2)),
+          maxDd: Number(maxDd.toFixed(2)), // 负数或 0
+          ddAbs: Number(Math.abs(maxDd).toFixed(2)),
+          peakDate: ddPeakIdx >= 0 ? DATES[ddPeakIdx] : DATES[s],
+          troughDate: ddTroughIdx >= 0 ? DATES[ddTroughIdx] : DATES[e],
+          baseNav: baseNav,
+        };
+      }
+
+      // 汇总当前区间全部 12 组行业的动态风控指标
+      function computeAllSectors() {
+        return SECTORS.map(function (sec) {
+          const st = calcSeriesStats(sec, state.startIdx, state.endIdx, state.basis);
+          const hitDd = st.ddAbs >= state.ddThreshold;
+          const hitVol = st.annVol >= state.volThreshold;
+          const isAlert = hitDd || hitVol;
+          const alertLevel = hitDd && hitVol ? "双重高危" : hitDd ? "回撤超限" : hitVol ? "波动超限" : "正常";
+          return {
+            raw: sec,
+            id: sec.id,
+            name: sec.name,
+            code: sec.code,
+            desc: sec.desc,
+            mcap: sec.totalMcapYi,
+            mcapShare: Number(((sec.totalMcapYi / TOTAL_MCAP) * 100).toFixed(1)),
+            constituents: sec.constituentCountSnapshot,
+            ret: st.ret,
+            annVol: st.annVol,
+            maxDd: st.maxDd,
+            ddAbs: st.ddAbs,
+            peakDate: st.peakDate,
+            troughDate: st.troughDate,
+            baseNav: st.baseNav,
+            hitDd: hitDd,
+            hitVol: hitVol,
+            isAlert: isAlert,
+            alertLevel: alertLevel,
+          };
+        });
+      }
+
+      function computeMarketSummary(sectorRows) {
+        const s = state.startIdx;
+        const e = state.endIdx;
+        const days = e - s + 1;
+        const hs300 = calcSeriesStats(INDICES.sh000300, s, e, state.basis);
+        const sh = calcSeriesStats(INDICES.sh000001, s, e, state.basis);
+        const kc50 = calcSeriesStats(INDICES.sh000688, s, e, state.basis);
+
+        // 成交额区间统计
+        const turnovers = DS.market.totalTurnoverYi.slice(s, e + 1);
+        let sumT = 0;
+        let maxT = -Infinity;
+        let maxTIdx = s;
+        let minT = Infinity;
+        let minTIdx = s;
+        for (let i = 0; i < turnovers.length; i++) {
+          const v = turnovers[i];
+          sumT += v;
+          if (v > maxT) { maxT = v; maxTIdx = s + i; }
+          if (v < minT) { minT = v; minTIdx = s + i; }
+        }
+        const avgT = sumT / turnovers.length;
+
+        // 涨跌广度统计（日均上涨板块数 & 区间收涨行业数）
+        const upSecDaily = DS.market.sector12UpCount.slice(s, e + 1);
+        const avgUpSec = upSecDaily.reduce(function (a, b) { return a + b; }, 0) / upSecDaily.length;
+        const upPoolDaily = DS.market.pool18UpCount.slice(s, e + 1);
+        const avgUpPool = upPoolDaily.reduce(function (a, b) { return a + b; }, 0) / upPoolDaily.length;
+        const upSectorsInRange = sectorRows.filter(function (x) { return x.ret > 0; }).length;
+
+        const sortedByRet = sectorRows.slice().sort(function (a, b) { return b.ret - a.ret; });
+        const bestSec = sortedByRet[0];
+        const worstSec = sortedByRet[sortedByRet.length - 1];
+        const deepestDd = sectorRows.slice().sort(function (a, b) { return b.ddAbs - a.ddAbs; })[0];
+        const highestVol = sectorRows.slice().sort(function (a, b) { return b.annVol - a.annVol; })[0];
+        const alertSectors = sectorRows.filter(function (x) { return x.isAlert; });
+
+        return {
+          days: days,
+          hs300: hs300,
+          sh: sh,
+          kc50: kc50,
+          avgT: avgT,
+          maxT: maxT,
+          maxTDate: DATES[maxTIdx],
+          minT: minT,
+          minTDate: DATES[minTIdx],
+          avgUpSec: avgUpSec,
+          avgUpPool: avgUpPool,
+          upSectorsInRange: upSectorsInRange,
+          bestSec: bestSec,
+          worstSec: worstSec,
+          spread: Number((bestSec.ret - worstSec.ret).toFixed(2)),
+          deepestDd: deepestDd,
+          highestVol: highestVol,
+          alertSectors: alertSectors,
+        };
+      }
+
+      // 渲染顶栏状态条、选中行业按需详情条与 6 张 KPI 卡片
+      function renderStatusAndKPI(sectorRows, summary) {
+        const startDate = DATES[state.startIdx];
+        const endDate = DATES[state.endIdx];
+        const basisHint = state.startIdx === 0
+          ? (state.basis === "prevYear" ? "基准: 2023-12-29收盘" : "基准: 2024-01-02收盘")
+          : "基准: " + DATES[state.startIdx - 1] + "收盘";
+
+        document.getElementById("statusRange").textContent =
+          startDate + " 至 " + endDate + "（" + summary.days + " 交易日｜" + basisHint + "）";
+
+        const focusRow = sectorRows.find(function (x) { return x.id === state.selectedSectorId; });
+        document.getElementById("statusFocus").textContent = focusRow
+          ? "聚焦行业：" + focusRow.name + "（" + VisKit.fmtArrowPct(focusRow.ret) + "｜回撤 " + focusRow.maxDd.toFixed(2) + "%）"
+          : "聚焦行业：全部 12 组行业（点击可联动叠加对比）";
+
+        const alertEl = document.getElementById("statusAlert");
+        alertEl.textContent = "风控告警：" + summary.alertSectors.length + " / 12 组行业超限（回撤 ≥" + state.ddThreshold + "% 或 波动 ≥" + state.volThreshold + "%）";
+
+        const monthStatusEl = document.getElementById("statusMonth");
+        if (state.selectedMonth) {
+          const hsM = INDICES.sh000300.monthlyReturns[state.selectedMonth];
+          monthStatusEl.textContent = "高亮月份：" + state.selectedMonth + "（沪深300 " + VisKit.fmtPct(hsM) + "）✕";
+          monthStatusEl.style.display = "inline-flex";
+        } else {
+          monthStatusEl.style.display = "none";
+        }
+
+        // 同步动态提示文案（色盲模式防冲突说明 R11 + R14 + R27）
+        const theme = getDeskTheme();
+        document.getElementById("subView1").textContent = theme.cb
+          ? "面积 = 行业总市值快照（亿元）；颜色 = 色盲安全发散色（暖橙涨/亮蓝跌）；亮洋红虚线边框 ⚠ = 风控超限告警（防与上涨暖橙冲突）"
+          : "面积 = 行业总市值快照（亿元）；颜色 = 区间涨跌幅（%）；琥珀边框 ⚠ = 触发风控阈值告警";
+
+        const legendHintEl = document.getElementById("trendLegendHint");
+        if (legendHintEl) {
+          legendHintEl.innerHTML =
+            '<span><span class="swatch" style="background:' + theme.policyLine + ';"></span>虚线：2024-09-24 政策节点</span>' +
+            '<span><span class="swatch" style="background:' + theme.focusLine + ';"></span>点击任意行业可叠加走势对照</span>' +
+            (state.selectedMonth
+              ? '<span><span class="swatch" style="background:' + theme.monthBorder + ';"></span>阴影高亮月：' + state.selectedMonth + "</span>"
+              : '<span><span class="swatch" style="background:' + theme.monthBorder + ';"></span>点击热力图月份列可高亮区间</span>');
+        }
+
+        // 选中行业按需明细条（含 18 龙头池中隶属该行业的代表个股，绝不编造 R23）
+        const detailStrip = document.getElementById("sectorDetailStrip");
+        if (focusRow) {
+          const leaders = DS.stocks.filter(function (st) { return st.sector === focusRow.name; });
+          let leadersHtml = "";
+          if (leaders.length > 0) {
+            leadersHtml = " ｜ 样本龙头（18股池）：" + leaders.map(function (st) {
+              const stStats = calcSeriesStats(st, state.startIdx, state.endIdx, state.basis);
+              return '<span class="leader-tag">' + st.name + ' <span class="' + VisKit.clsBySign(stStats.ret) + '">' + VisKit.fmtArrowPct(stStats.ret) + "</span></span>";
+            }).join("");
+          } else {
+            leadersHtml = ' ｜ <span style="color:var(--text-subtle);">（18 只龙头样本池未包含该行业个股，以上均为行业官方指数真实数据）</span>';
+          }
+          document.getElementById("sectorDetailText").innerHTML =
+            '<strong>已锁定联动行业：' + focusRow.name + '</strong>（' + focusRow.code + '，' + focusRow.desc + '）' +
+            ' ｜ 行业市值 <strong>' + Math.round(focusRow.mcap).toLocaleString() + ' 亿</strong>（占所选行业市值数值之和 ' + focusRow.mcapShare + '%）' +
+            ' ｜ 区间涨跌 <strong class="' + VisKit.clsBySign(focusRow.ret) + '">' + VisKit.fmtArrowPct(focusRow.ret) + '</strong>' +
+            ' ｜ 最大回撤 <strong>' + focusRow.maxDd.toFixed(2) + '%</strong>（' + focusRow.peakDate + '→' + focusRow.troughDate + '）' +
+            ' ｜ 年化波动 <strong>' + focusRow.annVol.toFixed(2) + '%</strong>' +
+            ' ｜ 状态 <strong>' + (focusRow.isAlert ? "⚠ " + focusRow.alertLevel : "正常") + '</strong>' +
+            leadersHtml;
+          detailStrip.classList.add("visible");
+        } else {
+          detailStrip.classList.remove("visible");
+        }
+
+        // 6 张专业 KPI 卡片（R12 / R14 箭头+符号+颜色冗余编码）
+        const kpis = [
+          {
+            label: "沪深 300 区间涨跌幅",
+            valHtml: '<span class="' + VisKit.clsBySign(summary.hs300.ret) + '">' + VisKit.fmtArrowPct(summary.hs300.ret) + "</span>",
+            sub: "上证 " + VisKit.fmtArrowPct(summary.sh.ret) + " ｜ 科创50 " + VisKit.fmtArrowPct(summary.kc50.ret),
+          },
+          {
+            label: "两市区间日均成交额",
+            valHtml: Math.round(summary.avgT).toLocaleString() + " <span style='font-size:12px;font-weight:500;'>亿元</span>",
+            sub: "峰值 " + Math.round(summary.maxT).toLocaleString() + "亿(" + summary.maxTDate.slice(5) + ") / 谷值 " + Math.round(summary.minT).toLocaleString() + "亿",
+          },
+          {
+            label: "行业涨跌广度（12 个选取行业）",
+            valHtml: summary.upSectorsInRange + " 涨 / " + (12 - summary.upSectorsInRange) + " 跌",
+            sub: "日均收涨 " + summary.avgUpSec.toFixed(1) + "/12 组行业 ｜ 18龙头日均 " + summary.avgUpPool.toFixed(1) + "/18",
+          },
+          {
+            label: "行业首尾分化极差",
+            valHtml: summary.spread.toFixed(2) + " <span style='font-size:12px;font-weight:500;'>pct</span>",
+            sub: '领涨 ' + summary.bestSec.name + '(' + VisKit.fmtPct(summary.bestSec.ret) + ') / 领跌 ' + summary.worstSec.name + '(' + VisKit.fmtPct(summary.worstSec.ret) + ')',
+          },
+          {
+            label: "区间回撤与波动极值",
+            valHtml: '<span style="color:var(--alert-text);">' + summary.deepestDd.maxDd.toFixed(2) + "%</span>",
+            sub: "最深回撤 " + summary.deepestDd.name + " ｜ 最高波动 " + summary.highestVol.name + "(" + summary.highestVol.annVol.toFixed(1) + "%)",
+          },
+          {
+            label: "风控阈值超限告警板块",
+            valHtml: '<span style="color:' + (summary.alertSectors.length > 0 ? "var(--alert-text)" : "var(--text)") + ';">' + (summary.alertSectors.length > 0 ? "⚠ " : "") + summary.alertSectors.length + " / 12</span>",
+            sub: summary.alertSectors.length > 0
+              ? "超限：" + summary.alertSectors.slice(0, 3).map(function (a) { return a.name; }).join("、") + (summary.alertSectors.length > 3 ? " 等" : "")
+              : "当前阈值下无超限行业",
+            isAlert: summary.alertSectors.length > 0,
+          },
+        ];
+
+        document.getElementById("kpiGrid").innerHTML = kpis.map(function (k) {
+          return (
+            '<div class="kpi-card' + (k.isAlert ? " kpi-alert" : "") + '">' +
+            '  <div class="kpi-label">' + k.label + "</div>" +
+            '  <div class="kpi-value">' + k.valHtml + "</div>" +
+            '  <div class="kpi-sub">' + k.sub + "</div>" +
+            "</div>"
+          );
+        }).join("");
+      }
+
+      // 深色大屏专用坐标轴与浮层高对比配色
+      const DESK_AXIS = {
+        textColor: "#CBD5E1",
+        subTextColor: "#94A3B8",
+        lineColor: "#334155",
+        splitLineColor: "rgba(148,163,184,0.14)",
+        tooltipBg: "rgba(15,23,42,0.96)",
+        tooltipBorder: "#334155",
+        tooltipText: "#F8FAFC",
+      };
+
+      // 视图 1：12 组行业市值与涨跌幅矩形树图（R04 / R08 / R09 / R11 / R13 / R14）
+      function renderTreemap(sectorRows) {
+        const axis = DESK_AXIS;
+        const theme = getDeskTheme();
+        const maxAbs = Math.max(20, Math.max.apply(null, sectorRows.map(function (r) { return Math.abs(r.ret); })));
+        const limit = Math.min(45, Math.ceil(maxAbs / 5) * 5);
+
+        const treeData = sectorRows.map(function (r) {
+          const isSelected = state.selectedSectorId === r.id;
+          const dimNonAlert = state.onlyHighlightAlert && !r.isAlert && !isSelected;
+          const fillColor = dimNonAlert ? "#162033" : interpColor(r.ret, limit);
+          const borderColor = isSelected ? theme.focusRing : r.isAlert ? theme.alert : "#0b1120";
+          const borderWidth = isSelected ? 3.5 : r.isAlert ? (theme.cb ? 3.0 : 2.5) : 1.5;
+
+          return {
+            name: r.name,
+            value: r.mcap,
+            sectorId: r.id,
+            meta: r,
+            itemStyle: {
+              color: fillColor,
+              borderColor: borderColor,
+              borderWidth: borderWidth,
+              borderType: !isSelected && r.isAlert ? theme.alertBorderType : "solid",
+              gapWidth: 2,
+              opacity: dimNonAlert ? 0.42 : 1,
+            },
+          };
+        });
+
+        chartTreemap.setOption({
+          backgroundColor: "transparent",
+          tooltip: {
+            backgroundColor: axis.tooltipBg,
+            borderColor: axis.tooltipBorder,
+            textStyle: { color: axis.tooltipText, fontSize: 12 },
+            formatter: function (params) {
+              const m = params.data && params.data.meta;
+              if (!m) return "";
+              const alertBadge = m.isAlert
+                ? '<span style="color:' + theme.alertText + ';font-weight:700;">⚠ ' + m.alertLevel + "</span>"
+                : '<span style="color:#94a3b8;">正常区间</span>';
+              return (
+                '<div style="min-width:220px;">' +
+                '<div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">' + m.name + "（" + m.code + "） " + alertBadge + "</div>" +
+                '<div style="color:#94a3b8;font-size:11.5px;margin-bottom:6px;">' + m.desc + "</div>" +
+                "<div>行业总市值快照：<strong>" + Math.round(m.mcap).toLocaleString() + " 亿元</strong>（占所选行业市值数值之和 " + m.mcapShare + "%｜成份股 " + m.constituents + " 只）</div>" +
+                "<div>当前区间涨跌幅：<strong>" + VisKit.fmtArrowPct(m.ret) + "</strong></div>" +
+                "<div>区间最大回撤：<strong>" + m.maxDd.toFixed(2) + "%</strong>（" + m.peakDate + " → " + m.troughDate + "）</div>" +
+                "<div>区间年化波动率：<strong>" + m.annVol.toFixed(2) + "%</strong></div>" +
+                '<div style="margin-top:5px;color:#38bdf8;font-size:11px;">点击该板块可在全页视图中联动叠加对比</div>' +
+                "</div>"
+              );
+            },
+          },
+          series: [
+            {
+              name: "12组行业全景",
+              type: "treemap",
+              left: 4,
+              right: 4,
+              top: 6,
+              bottom: 6,
+              roam: false,
+              nodeClick: false,
+              breadcrumb: { show: false },
+              label: {
+                show: true,
+                color: "#f8fafc",
+                formatter: function (params) {
+                  const m = params.data && params.data.meta;
+                  if (!m) return params.name;
+                  const warn = m.isAlert ? "⚠ " : "";
+                  if (m.mcapShare < 3.5) {
+                    return warn + m.name + "\n" + VisKit.fmtPct(m.ret, 1);
+                  }
+                  return (
+                    "{title|" + warn + m.name + "}\n" +
+                    "{pct|" + VisKit.fmtArrowPct(m.ret) + "}\n" +
+                    "{sub|" + Math.round(m.mcap / 10000 * 10) / 10 + "万亿(" + m.mcapShare + "%)｜回撤" + m.maxDd.toFixed(1) + "%}"
+                  );
+                },
+                rich: {
+                  title: { fontSize: 13.5, fontWeight: 700, color: "#ffffff", lineHeight: 20 },
+                  pct: { fontSize: 14, fontWeight: 700, color: "#f8fafc", fontFamily: "Consolas, monospace", lineHeight: 21 },
+                  sub: { fontSize: 11, color: "rgba(241,245,249,0.85)", lineHeight: 16 },
+                },
+              },
+              data: treeData,
+            },
+          ],
+        }, true);
+
+        // 动态更新视图 1 文字替代说明（R27）
+        const sortedRet = sectorRows.slice().sort(function (a, b) { return b.ret - a.ret; });
+        const sortedMcap = sectorRows.slice().sort(function (a, b) { return b.mcap - a.mcap; });
+        const alerts = sectorRows.filter(function (r) { return r.isAlert; });
+        VisKit.renderAltSummary("#alt1", "视图 1：12 组行业市值与涨跌全景", [
+          "选取的 12 个行业市值快照数值相加约 " + (TOTAL_MCAP / 10000).toFixed(2) + " 万亿元（行业成分可能重叠，此和不代表全市场市值）；按所选行业市值数值前三为：" +
+            sortedMcap.slice(0, 3).map(function (x) { return x.name + "（" + x.mcapShare + "%）"; }).join("、") + "。",
+          "当前所选区间（" + DATES[state.startIdx] + " 至 " + DATES[state.endIdx] + "）领涨前三行业：" +
+            sortedRet.slice(0, 3).map(function (x) { return x.name + " " + VisKit.fmtArrowPct(x.ret); }).join("、") + "。",
+          "当前区间表现最弱三行业：" +
+            sortedRet.slice(-3).reverse().map(function (x) { return x.name + " " + VisKit.fmtArrowPct(x.ret); }).join("、") + "。",
+          "当前触发风控告警（回撤 ≥" + state.ddThreshold + "% 或年化波动 ≥" + state.volThreshold + "%）共 " + alerts.length + " 个行业：" +
+            (alerts.length ? alerts.map(function (x) { return x.name + "（" + x.alertLevel + "）"; }).join("、") : "无") + "。",
+        ]);
+      }
+
+      // 视图 4：风控异常阈值告警与精确指标水平排序条形图（严格零基线 R06 / R08 / R17）
+      function renderRiskChart(sectorRows) {
+        const theme = getDeskTheme();
+        const axis = DESK_AXIS;
+        const metric = state.riskMetric;
+
+        let sorted = sectorRows.slice();
+        let xName = "";
+        let markVal = null;
+        let markText = "";
+        if (metric === "dd") {
+          sorted.sort(function (a, b) { return a.ddAbs - b.ddAbs; }); // ECharts 水平 bar 自下而上，最大在顶
+          xName = "最大回撤幅度（%，零基线，数值越大风险越高）";
+          markVal = state.ddThreshold;
+          markText = "回撤告警线 " + state.ddThreshold + "%";
+        } else if (metric === "vol") {
+          sorted.sort(function (a, b) { return a.annVol - b.annVol; });
+          xName = "年化波动率（%，零基线）";
+          markVal = state.volThreshold;
+          markText = "波动告警线 " + state.volThreshold + "%";
+        } else {
+          sorted.sort(function (a, b) { return a.ret - b.ret; });
+          xName = "区间涨跌幅（%，含零基线）";
+        }
+
+        const categories = sorted.map(function (r) {
+          return (r.isAlert ? "⚠ " : "") + r.name;
+        });
+
+        const barData = sorted.map(function (r) {
+          const val = metric === "dd" ? r.ddAbs : metric === "vol" ? r.annVol : r.ret;
+          const isSelected = state.selectedSectorId === r.id;
+          let color;
+          let exceeded = false;
+          if (metric === "ret") {
+            color = val >= 0 ? theme.upBar : theme.downBar;
+          } else {
+            exceeded = metric === "dd" ? r.hitDd : r.hitVol;
+            color = exceeded ? theme.alert : theme.normalBar;
+          }
+          const borderColor = isSelected ? theme.focusRing : (exceeded && theme.cb ? "#f8fafc" : "transparent");
+          const borderWidth = isSelected ? 2.2 : (exceeded && theme.cb ? 1.2 : 0);
+          return {
+            value: val,
+            sectorId: r.id,
+            meta: r,
+            label: {
+              position: metric === "ret" && val < 0 ? "left" : "right",
+            },
+            itemStyle: {
+              color: color,
+              borderColor: borderColor,
+              borderWidth: borderWidth,
+              borderType: !isSelected && exceeded && theme.cb ? "dashed" : "solid",
+              borderRadius: metric === "ret" ? (val >= 0 ? [0, 3, 3, 0] : [3, 0, 0, 3]) : [0, 3, 3, 0],
+            },
+          };
+        });
+
+        const xAxisCfg = {
+          type: "value",
+          name: xName,
+          nameLocation: "middle",
+          nameGap: 24,
+          nameTextStyle: { color: axis.subTextColor, fontSize: 11 },
+          axisLabel: { color: axis.textColor, fontSize: 11, formatter: "{value}%" },
+          axisLine: { lineStyle: { color: axis.lineColor } },
+          splitLine: { lineStyle: { color: axis.splitLineColor } },
+        };
+        if (metric !== "ret") {
+          xAxisCfg.min = 0; // 严格零基线（R17）
+        }
+
+        const markLineObj = markVal !== null
+          ? {
+              symbol: ["none", "none"],
+              silent: true,
+              lineStyle: { color: theme.alert, type: "dashed", width: 1.9 },
+              label: {
+                show: true,
+                position: "insideEndTop",
+                formatter: markText,
+                color: theme.alertText,
+                fontSize: 11,
+                fontWeight: 700,
+              },
+              data: [{ xAxis: markVal }],
+            }
+          : {
+              symbol: ["none", "none"],
+              silent: true,
+              lineStyle: { color: "#94a3b8", type: "solid", width: 1 },
+              label: { show: false },
+              data: [{ xAxis: 0 }],
+            };
+
+        chartRisk.setOption({
+          backgroundColor: "transparent",
+          grid: { left: 112, right: 64, top: 20, bottom: 38 },
+          tooltip: {
+            trigger: "axis",
+            axisPointer: { type: "shadow" },
+            backgroundColor: axis.tooltipBg,
+            borderColor: axis.tooltipBorder,
+            textStyle: { color: axis.tooltipText, fontSize: 12 },
+            formatter: function (params) {
+              const p = params[0];
+              const m = p && p.data && p.data.meta;
+              if (!m) return "";
+              return (
+                '<div style="font-weight:700;margin-bottom:4px;">' + m.name + "（" + (m.isAlert ? "⚠ " + m.alertLevel : "正常") + "）</div>" +
+                "<div>区间涨跌幅：<strong>" + VisKit.fmtArrowPct(m.ret) + "</strong></div>" +
+                "<div>区间最大回撤：<strong>" + m.maxDd.toFixed(2) + "%</strong>（" + m.peakDate + " → " + m.troughDate + "）</div>" +
+                "<div>区间年化波动率：<strong>" + m.annVol.toFixed(2) + "%</strong></div>" +
+                "<div>行业总市值：" + Math.round(m.mcap).toLocaleString() + " 亿元（" + m.mcapShare + "%）</div>"
+              );
+            },
+          },
+          xAxis: xAxisCfg,
+          yAxis: {
+            type: "category",
+            data: categories,
+            axisLabel: {
+              color: axis.textColor,
+              fontSize: 11.5,
+            },
+            axisLine: { lineStyle: { color: axis.lineColor } },
+            axisTick: { show: false },
+          },
+          series: [
+            {
+              name: metric,
+              type: "bar",
+              barMaxWidth: 18,
+              data: barData,
+              label: {
+                show: true,
+                position: metric === "ret" ? "right" : "right",
+                color: "#e2e8f0",
+                fontSize: 11,
+                fontFamily: "Consolas, monospace",
+                formatter: function (params) {
+                  const m = params.data.meta;
+                  if (metric === "dd") return m.maxDd.toFixed(1) + "%";
+                  if (metric === "vol") return m.annVol.toFixed(1) + "%";
+                  return VisKit.fmtPct(m.ret, 1);
+                },
+              },
+              markLine: markLineObj,
+            },
+          ],
+        }, true);
+
+        // 动态匹配该行业在 18 只真实龙头股池中的归属标的（严禁编造，R23）
+        function getSectorLeaders(sectorName) {
+          return DS.stocks.filter(function (st) { return st.sector === sectorName; });
+        }
+
+        // 渲染底部风控告警线索排查列表（回撤峰谷起止日期 + 关联真实龙头股 2024 涨跌/回撤）
+        const alertRows = sectorRows.filter(function (r) { return r.isAlert; })
+          .sort(function (a, b) { return b.ddAbs - a.ddAbs; });
+        const auditListEl = document.getElementById("alertAuditList");
+        const auditTitleEl = document.getElementById("alertAuditTitle");
+        const exportBtnEl = document.getElementById("btnExportAlertCsv");
+        if (exportBtnEl) {
+          exportBtnEl.textContent = alertRows.length > 0
+            ? "导出告警清单 CSV (" + alertRows.length + ")"
+            : "导出风控底稿 CSV (0告警)";
+        }
+        auditTitleEl.textContent = "⚠ 告警行业峰谷回撤与真实龙头排查（共 " + alertRows.length + " 个行业超限，点击锁定联动）";
+
+        if (alertRows.length === 0) {
+          auditListEl.innerHTML =
+            '<div style="color:var(--text-subtle);font-size:11.5px;padding:4px 2px;">当前风控阈值（回撤 ≥' + state.ddThreshold +
+            '% / 波动 ≥' + state.volThreshold + '%）下无超限行业；点击上方“导出风控底稿 CSV”仍可导出全 12 组行业监测明细。</div>';
+        } else {
+          auditListEl.innerHTML = alertRows.map(function (r) {
+            const selCls = state.selectedSectorId === r.id ? " selected" : "";
+            const leaders = getSectorLeaders(r.name);
+            let leadersHtml = "";
+            if (leaders.length > 0) {
+              leadersHtml =
+                '<span style="color:var(--text-subtle);">关联龙头(2024全年)：</span>' +
+                leaders.map(function (st) {
+                  const rangeSt = calcSeriesStats(st, state.startIdx, state.endIdx, state.basis);
+                  const tip = st.name + "（" + st.code + "）2024全年涨跌 " + VisKit.fmtPct(st.retPrevYear) +
+                    "、全年最大回撤 " + st.maxDrawdown.toFixed(2) + "%；当前监控区间涨跌 " +
+                    VisKit.fmtPct(rangeSt.ret) + "、区间回撤 " + rangeSt.maxDd.toFixed(2) + "%";
+                  return (
+                    '<span class="leader-pill" title="' + tip + '">' +
+                    "<strong>" + st.name + "</strong>(" + st.code + ") " +
+                    '<span class="' + VisKit.clsBySign(st.retPrevYear) + '">' + VisKit.fmtArrowPct(st.retPrevYear) + "</span>" +
+                    "｜回撤" + st.maxDrawdown.toFixed(1) + "%" +
+                    "</span>"
+                  );
+                }).join("");
+            } else {
+              leadersHtml =
+                '<span class="leader-missing">关联龙头（18股池）：数据集 18 龙头样本池未涵盖「' + r.name + '」个股，请依据行业官方指数峰谷排查（绝不编造）</span>';
+            }
+
+            return (
+              '<button type="button" class="alert-audit-card' + selCls + '" data-audit-id="' + r.id + '">' +
+              '  <div class="alert-audit-top">' +
+              '    <div><strong>⚠ ' + r.name + '</strong><span class="alert-badge">' + r.alertLevel + '</span></div>' +
+              '    <div style="font-family:var(--font-mono);font-size:11.5px;">' +
+              '      <span class="' + VisKit.clsBySign(r.ret) + '">' + VisKit.fmtArrowPct(r.ret) + '</span>' +
+              '      ｜回撤 <strong style="color:var(--alert-text);">' + r.maxDd.toFixed(2) + '%</strong>' +
+              '      ｜波动 <strong>' + r.annVol.toFixed(1) + '%</strong>' +
+              '    </div>' +
+              '  </div>' +
+              '  <div class="alert-audit-dates">最大回撤峰谷起止：' + r.peakDate + " → " + r.troughDate + " ｜ 指数代码：" + r.code + "</div>" +
+              '  <div class="alert-audit-leaders">' + leadersHtml + "</div>" +
+              "</button>"
+            );
+          }).join("");
+
+          auditListEl.querySelectorAll(".alert-audit-card").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              toggleSelectSector(btn.getAttribute("data-audit-id"));
+            });
+          });
+        }
+
+        // 动态更新视图 4 文字替代说明（R27，含告警峰谷日期与真实龙头匹配摘要）
+        const ddRank = sectorRows.slice().sort(function (a, b) { return b.ddAbs - a.ddAbs; });
+        const volRank = sectorRows.slice().sort(function (a, b) { return b.annVol - a.annVol; });
+        const alertSummaryText = alertRows.length > 0
+          ? alertRows.map(function (x) {
+              const ls = getSectorLeaders(x.name);
+              const lTxt = ls.length
+                ? "匹配龙头：" + ls.map(function (st) { return st.name + "(2024 " + VisKit.fmtPct(st.retPrevYear) + "/回撤" + st.maxDrawdown.toFixed(1) + "%)"; }).join("、")
+                : "18股池无匹配龙头";
+              return x.name + "[" + x.alertLevel + "，回撤" + x.maxDd.toFixed(2) + "%(" + x.peakDate + "→" + x.troughDate + ")，" + lTxt + "]";
+            }).join("；")
+          : "无超限行业";
+        VisKit.renderAltSummary("#alt4", "视图 4：风控异常阈值告警、峰谷与线索与精确排行", [
+          "当前风控告警线：最大回撤幅度 ≥ " + state.ddThreshold + "% 或 年化波动率 ≥ " + state.volThreshold + "%，共触发 " + alertRows.length + " 个行业预警。",
+          "告警行业峰谷与真实龙头排查：" + alertSummaryText + "。",
+          "最大回撤最深前三：" + ddRank.slice(0, 3).map(function (x) { return x.name + "（" + x.maxDd.toFixed(2) + "%，" + x.peakDate + "→" + x.troughDate + "）"; }).join("、") + "。",
+          "年化波动率最高前三：" + volRank.slice(0, 3).map(function (x) { return x.name + "（" + x.annVol.toFixed(2) + "%）"; }).join("、") + "。",
+        ]);
+      }
+
+      // 视图 2：主要宽基指数标准化净值 + 两市总成交额 + 市场涨跌广度（三面板上下对齐，绝无双 Y 轴 R20）
+      function renderTrendChart(sectorRows) {
+        const theme = getDeskTheme();
+        const axis = DESK_AXIS;
+        const s = state.startIdx;
+        const e = state.endIdx;
+        const focusRow = sectorRows.find(function (x) { return x.id === state.selectedSectorId; });
+        const mBounds = getMonthDateBounds(state.selectedMonth);
+
+        // 指数配色（限制同时鲜艳高亮数量 ≤ 5，色盲模式下亦与亮洋红告警色保持区分 R11 / R14 / R15）
+        const idxStyles = {
+          sh000300: { color: "#38bdf8", width: 2.5, type: "solid" },
+          sh000001: { color: "#cbd5e1", width: 1.6, type: "solid" },
+          sz399006: { color: "#a78bfa", width: 1.6, type: "dashed" },
+          sh000688: { color: theme.cb ? "#fb923c" : "#f472b6", width: 2.0, type: "solid" },
+          sz399001: { color: "#64748b", width: 1.3, type: "dotted" },
+          csi_auto: { color: "#34d399", width: 1.5, type: "dashed" },
+        };
+
+        // 构造热力图联动月份高亮背景区块（同时映射至全部 3 个上下分面板 R26）
+        const monthAreasTop = [[{ xAxis: "2024-09-24" }, { xAxis: "2024-12-31" }]];
+        let monthMarkAreaLabel = "";
+        if (mBounds) {
+          const hsM = INDICES.sh000300.monthlyReturns[mBounds.month];
+          monthMarkAreaLabel = "聚焦月 " + mBounds.month + "（沪深300 " + VisKit.fmtPct(hsM) +
+            (focusRow ? "｜" + focusRow.name + " " + VisKit.fmtPct(focusRow.raw.monthlyReturns[mBounds.month]) : "") + "）";
+          monthAreasTop.push([
+            {
+              name: monthMarkAreaLabel,
+              xAxis: mBounds.startDate,
+              itemStyle: {
+                color: theme.monthShade,
+                borderColor: theme.monthBorder,
+                borderWidth: 1.4,
+                borderType: "dashed",
+              },
+              label: {
+                show: true,
+                position: "insideTop",
+                color: "#f8fafc",
+                backgroundColor: "rgba(15,23,42,0.88)",
+                borderColor: theme.monthBorder,
+                borderWidth: 1,
+                borderRadius: 4,
+                padding: [3, 6],
+                fontSize: 11,
+                fontWeight: 600,
+              },
+            },
+            { xAxis: mBounds.endDate },
+          ]);
+        }
+
+        // 按所选时间窗起始日动态重归 100（全长 242 日，确保 dataZoom 拖拽平滑不断裂）
+        const lineSeries = INDEX_KEYS.map(function (k) {
+          const item = INDICES[k];
+          const st = calcSeriesStats(item, s, e, state.basis);
+          const norm = item.navSeries.map(function (v) {
+            return Number(((v / st.baseNav) * 100).toFixed(2));
+          });
+          const sty = idxStyles[k];
+          const isHs300 = k === "sh000300";
+          const ser = {
+            name: item.name,
+            type: "line",
+            xAxisIndex: 0,
+            yAxisIndex: 0,
+            showSymbol: false,
+            smooth: false,
+            lineStyle: { color: sty.color, width: sty.width, type: sty.type },
+            itemStyle: { color: sty.color },
+            data: norm,
+          };
+          // 在沪深 300 基准线上叠加 9·24 政策节点垂直注释线与热力图联动月份高亮区（R26 / R29）
+          if (isHs300) {
+            ser.markLine = {
+              symbol: ["none", "none"],
+              silent: true,
+              lineStyle: { color: theme.policyLine, type: "dashed", width: 1.6 },
+              label: {
+                show: true,
+                formatter: "2024-09-24 政策节点",
+                color: theme.policyText,
+                backgroundColor: "rgba(15,23,42,0.85)",
+                padding: [3, 6],
+                borderRadius: 4,
+                fontSize: 11,
+              },
+              data: [{ xAxis: "2024-09-24" }],
+            };
+            ser.markArea = {
+              silent: true,
+              itemStyle: { color: theme.policyShade },
+              data: monthAreasTop,
+            };
+          }
+          return ser;
+        });
+
+        // 若用户点击选中了某个行业，则在主净值面板叠加该行业高对比预注意曲线（R11 / R26）
+        const legendNames = INDEX_KEYS.map(function (k) { return INDICES[k].name; });
+        const legendSelected = {
+          "沪深300": true,
+          "上证指数": true,
+          "创业板指": true,
+          "科创50": true,
+          "深证成指": false,
+          "中证全指汽车": false,
+        };
+        if (focusRow) {
+          const secLineName = "★ 行业：" + focusRow.name;
+          const secNorm = focusRow.raw.navSeries.map(function (v) {
+            return Number(((v / focusRow.baseNav) * 100).toFixed(2));
+          });
+          lineSeries.push({
+            name: secLineName,
+            type: "line",
+            xAxisIndex: 0,
+            yAxisIndex: 0,
+            showSymbol: false,
+            z: 10,
+            lineStyle: { color: theme.focusLine, width: 3.0 },
+            itemStyle: { color: theme.focusLine },
+            data: secNorm,
+          });
+          legendNames.unshift(secLineName);
+          legendSelected[secLineName] = true;
+        }
+
+        // 中面板：两市总成交额柱状图（严格零基线，按当天沪深 300 涨跌着色）
+        const hsDaily = INDICES.sh000300.dailyPctSeries;
+        const turnoverBars = DS.market.totalTurnoverYi.map(function (amt, i) {
+          const isPeak = DATES[i] === DS.market.peakTurnoverDay.date;
+          return {
+            value: amt,
+            itemStyle: {
+              color: isPeak ? theme.alert : (hsDaily[i] >= 0 ? theme.upBar : theme.downBar),
+              opacity: isPeak ? 1 : 0.82,
+            },
+          };
+        });
+
+        // 下面板：市场涨跌广度（12 组行业 或 18 核心龙头每日收涨家数，严格零基线）
+        const isSec12 = state.breadthMode === "sector12";
+        const breadthArr = isSec12 ? DS.market.sector12UpCount : DS.market.pool18UpCount;
+        const breadthMax = isSec12 ? 12 : 18;
+        const breadthMid = breadthMax / 2;
+        const breadthBars = breadthArr.map(function (cnt) {
+          return {
+            value: cnt,
+            itemStyle: {
+              color: cnt >= breadthMid ? theme.upBar : theme.downBar,
+              opacity: 0.84,
+            },
+          };
+        });
+
+        const subMonthArea = mBounds
+          ? {
+              silent: true,
+              itemStyle: {
+                color: theme.monthShade,
+                borderColor: theme.monthBorder,
+                borderWidth: 1,
+                borderType: "dashed",
+              },
+              data: [[{ xAxis: mBounds.startDate }, { xAxis: mBounds.endDate }]],
+            }
+          : undefined;
+
+        chartTrend.setOption({
+          backgroundColor: "transparent",
+          animationDuration: 260,
+          axisPointer: {
+            link: [{ xAxisIndex: "all" }],
+            lineStyle: { color: "#94a3b8", type: "dashed" },
+          },
+          legend: {
+            top: 2,
+            left: 10,
+            data: legendNames,
+            selected: legendSelected,
+            textStyle: { color: axis.textColor, fontSize: 11.5 },
+            inactiveColor: "#475569",
+          },
+          tooltip: {
+            trigger: "axis",
+            backgroundColor: axis.tooltipBg,
+            borderColor: axis.tooltipBorder,
+            textStyle: { color: axis.tooltipText, fontSize: 12 },
+            formatter: function (params) {
+              if (!params || !params.length) return "";
+              const date = params[0].axisValue;
+              const idx = DATES.indexOf(date);
+              let html = '<div style="font-weight:700;margin-bottom:5px;border-bottom:1px solid #334155;padding-bottom:3px;">' + date + "</div>";
+              params.forEach(function (p) {
+                if (p.seriesName === "两市总成交额") {
+                  html += '<div>' + p.marker + "两市总成交额：<strong>" + Number(p.value).toLocaleString() + " 亿元</strong></div>";
+                } else if (p.seriesName === "上涨广度") {
+                  const unit = isSec12 ? "/ 12 组行业" : "/ 18 龙头";
+                  html += '<div>' + p.marker + "当日收涨广度：<strong>" + p.value + " " + unit + "</strong></div>";
+                } else {
+                  const chg = Number(p.value) - 100;
+                  html += '<div>' + p.marker + p.seriesName + "：<strong>" + Number(p.value).toFixed(2) + "</strong>（" + VisKit.fmtPct(chg) + "）</div>";
+                }
+              });
+              if (idx === IDX_924) {
+                html += '<div style="margin-top:4px;color:#fcd34d;">★ 2024-09-24 金融政策组合拳发布节点</div>';
+              }
+              return html;
+            },
+          },
+          // 三个独立上下对齐坐标系（gridIndex: 0 / 1 / 2），彻底杜绝同网格双 Y 轴（R20）
+          grid: [
+            { left: 66, right: 24, top: 62, height: "38%" },
+            { left: 66, right: 24, top: "55%", height: "16%" },
+            { left: 66, right: 24, top: "76%", height: "12%" },
+          ],
+          xAxis: [
+            {
+              type: "category",
+              gridIndex: 0,
+              data: DATES,
+              axisLabel: { show: false },
+              axisLine: { lineStyle: { color: axis.lineColor } },
+              axisTick: { show: false },
+            },
+            {
+              type: "category",
+              gridIndex: 1,
+              data: DATES,
+              axisLabel: { show: false },
+              axisLine: { lineStyle: { color: axis.lineColor } },
+              axisTick: { show: false },
+            },
+            {
+              type: "category",
+              gridIndex: 2,
+              data: DATES,
+              axisLabel: { color: axis.textColor, fontSize: 11 },
+              axisLine: { lineStyle: { color: axis.lineColor } },
+            },
+          ],
+          yAxis: [
+            {
+              type: "value",
+              gridIndex: 0,
+              scale: true, // 折线图关注波动形态允许非零起点，并在轴名称显式注明（R17）
+              name: "标准化净值 (基期=100, 非零起点)",
+              nameTextStyle: { color: axis.subTextColor, fontSize: 11, align: "left" },
+              axisLabel: { color: axis.textColor, fontSize: 11 },
+              splitLine: { lineStyle: { color: axis.splitLineColor } },
+            },
+            {
+              type: "value",
+              gridIndex: 1,
+              min: 0, // 柱状图严格零基线（R17）
+              name: "两市成交额(亿元, 0基线)",
+              nameTextStyle: { color: axis.subTextColor, fontSize: 11, align: "left" },
+              splitNumber: 3,
+              axisLabel: {
+                color: axis.textColor,
+                fontSize: 10.5,
+                formatter: function (v) { return v >= 10000 ? (v / 10000).toFixed(1) + "万亿" : v; },
+              },
+              splitLine: { lineStyle: { color: axis.splitLineColor } },
+            },
+            {
+              type: "value",
+              gridIndex: 2,
+              min: 0, // 严格零基线（R17）
+              max: breadthMax,
+              interval: breadthMid,
+              name: isSec12 ? "上涨行业(0-12)" : "上涨龙头(0-18)",
+              nameTextStyle: { color: axis.subTextColor, fontSize: 10.5, align: "left" },
+              axisLabel: { color: axis.textColor, fontSize: 10.5 },
+              splitLine: { lineStyle: { color: axis.splitLineColor } },
+            },
+          ],
+          dataZoom: [
+            {
+              type: "inside",
+              xAxisIndex: [0, 1, 2],
+              startValue: s,
+              endValue: e,
+            },
+            {
+              type: "slider",
+              xAxisIndex: [0, 1, 2],
+              bottom: 6,
+              height: 22,
+              startValue: s,
+              endValue: e,
+              borderColor: "#334155",
+              backgroundColor: "#0f172a",
+              fillerColor: "rgba(56, 189, 248, 0.2)",
+              handleStyle: { color: "#38bdf8" },
+              textStyle: { color: "#cbd5e1", fontSize: 11 },
+            },
+          ],
+          series: lineSeries.concat([
+            {
+              name: "两市总成交额",
+              type: "bar",
+              xAxisIndex: 1,
+              yAxisIndex: 1,
+              data: turnoverBars,
+              markArea: subMonthArea,
+              markPoint: {
+                symbol: "pin",
+                symbolSize: 34,
+                label: { fontSize: 10, color: "#0b1120", fontWeight: 700, formatter: "峰值" },
+                itemStyle: { color: theme.alert },
+                data: [{ coord: [DS.market.peakTurnoverDay.date, DS.market.peakTurnoverDay.amountYi] }],
+              },
+            },
+            {
+              name: "上涨广度",
+              type: "bar",
+              xAxisIndex: 2,
+              yAxisIndex: 2,
+              data: breadthBars,
+              markArea: subMonthArea,
+              markLine: {
+                symbol: ["none", "none"],
+                silent: true,
+                lineStyle: { color: "#94a3b8", type: "dashed", width: 1 },
+                label: { show: false },
+                data: [{ yAxis: breadthMid }],
+              },
+            },
+          ]),
+        }, true);
+
+        updateTrendAltSummary(sectorRows);
+      }
+
+      // 动态更新视图 2 文字替代说明（R27，在 dataZoom 拖拽时也可独立刷新）
+      function updateTrendAltSummary(sectorRows) {
+        const s = state.startIdx;
+        const e = state.endIdx;
+        const focusRow = sectorRows.find(function (x) { return x.id === state.selectedSectorId; });
+        const hsStats = calcSeriesStats(INDICES.sh000300, s, e, state.basis);
+        const kcStats = calcSeriesStats(INDICES.sh000688, s, e, state.basis);
+        const cybStats = calcSeriesStats(INDICES.sz399006, s, e, state.basis);
+        const bullets2 = [
+          "所选区间（" + DATES[s] + " 至 " + DATES[e] + "）主要宽基指数：沪深300 " + VisKit.fmtArrowPct(hsStats.ret) +
+            "（最大回撤 " + hsStats.maxDd.toFixed(2) + "%）、创业板指 " + VisKit.fmtArrowPct(cybStats.ret) +
+            "、科创50 " + VisKit.fmtArrowPct(kcStats.ret) + "。",
+          "2024 年 9 月 24 日政策拐点前后剪刀差显著：沪深300 9·24 前 " + VisKit.fmtPct(INDICES.sh000300.retPre924) + "、9·24 后 " + VisKit.fmtPct(INDICES.sh000300.retPost924) +
+            "；科创50 9·24 前 " + VisKit.fmtPct(INDICES.sh000688.retPre924) + "、9·24 后 " + VisKit.fmtPct(INDICES.sh000688.retPost924) + "。",
+          "沪深两市 2024 全年日均成交 " + DS.market.avgTurnoverYi.toLocaleString() + " 亿元，峰值出现在 " + DS.market.peakTurnoverDay.date +
+            "（" + DS.market.peakTurnoverDay.amountYi.toLocaleString() + " 亿元），谷值出现在 " + DS.market.minTurnoverDay.date +
+            "（" + DS.market.minTurnoverDay.amountYi.toLocaleString() + " 亿元）。",
+        ];
+        if (focusRow) {
+          bullets2.unshift("当前叠加对比行业【" + focusRow.name + "】区间涨跌 " + VisKit.fmtArrowPct(focusRow.ret) +
+            "，相对沪深300 超额 " + (focusRow.ret - hsStats.ret).toFixed(2) + " 个百分点" + "。");
+        }
+        if (state.selectedMonth) {
+          const mb = getMonthDateBounds(state.selectedMonth);
+          const hsM = INDICES.sh000300.monthlyReturns[state.selectedMonth];
+          bullets2.unshift("热力图联动高亮月份【" + state.selectedMonth + "】（交易日 " + (mb ? mb.startDate + " 至 " + mb.endDate : "") +
+            "）：沪深300 当月 " + VisKit.fmtArrowPct(hsM) + "，三面板背景区已同步阴影标示。");
+        }
+        VisKit.renderAltSummary("#alt2", "视图 2：主要指数净值、成交额与市场广度", bullets2);
+      }
+
+      // 视图 3：12 组行业 × 12 月份轮动热力图（含 Focus+Context 告警降噪与月份列联动视图 2，R11/R13/R14/R15/R16/R26）
+      function renderHeatmap(sectorRows) {
+        const axis = DESK_AXIS;
+        const theme = getDeskTheme();
+        const sortKey = state.heatSort;
+        const alertCount = sectorRows.filter(function (r) { return r.isAlert; }).length;
+        const applyAlertFocus = state.heatOnlyAlert && alertCount > 0;
+
+        // 渲染热力图顶部 12 月份列快选联动条
+        const monthBarEl = document.getElementById("heatMonthBar");
+        if (monthBarEl) {
+          monthBarEl.innerHTML =
+            '<span>点击月份列高亮视图 2 走势背景：</span>' +
+            MONTHS.map(function (m) {
+              const act = state.selectedMonth === m ? " active" : "";
+              return '<button type="button" class="month-chip' + act + '" data-month-pick="' + m + '">' + m.slice(5) + "月</button>";
+            }).join("") +
+            (state.selectedMonth
+              ? '<button type="button" class="month-chip clear-btn" id="btnClearMonthChip">清除高亮(' + state.selectedMonth + ")</button>"
+              : "");
+          monthBarEl.querySelectorAll("[data-month-pick]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              toggleSelectMonth(btn.getAttribute("data-month-pick"));
+            });
+          });
+          const clrBtn = document.getElementById("btnClearMonthChip");
+          if (clrBtn) {
+            clrBtn.addEventListener("click", function () {
+              toggleSelectMonth(null);
+            });
+          }
+        }
+
+        const sub3El = document.getElementById("subView3");
+        if (sub3El) {
+          if (state.heatOnlyAlert && alertCount === 0) {
+            sub3El.textContent = "当前风控阈值下暂无超限行业，已自动保持全 12 组行业上下文可见；点击月份列或单元格可在视图 2 高亮该月区间";
+          } else if (applyAlertFocus) {
+            sub3El.textContent = "Focus+Context 告警聚焦已开启：高饱和突出 " + alertCount + " 个超限行业（非告警行淡化作背景对照）；点击月份列可在视图 2 高亮背景区间";
+          } else {
+            sub3El.textContent = "发散色阶对称截断于 [-25%, +25%]（0% 为中性深灰，无彩虹色板）；支持仅高亮告警行业降噪，点击月份列或单元格可在视图 2 高亮该月区间";
+          }
+        }
+
+        // 按选定口径排序纵轴（ECharts yAxis 自下而上，因此升序数组让最优/最大排在最上方）
+        const ordered = sectorRows.slice().sort(function (a, b) {
+          if (sortKey === "totalMcapYi") return a.mcap - b.mcap;
+          if (sortKey === "retPost924") return a.raw.retPost924 - b.raw.retPost924;
+          if (sortKey === "maxDrawdown") return a.raw.maxDrawdown - b.raw.maxDrawdown; // 回撤最深排上方则反向
+          return a.raw.retPrevYear - b.raw.retPrevYear;
+        });
+        if (sortKey === "maxDrawdown") ordered.reverse();
+
+        const yLabels = ordered.map(function (r) {
+          const prefix = state.selectedSectorId === r.id ? "▶ " : (r.isAlert ? "⚠ " : "");
+          return prefix + r.name;
+        });
+
+        const heatData = [];
+        let maxMonthCell = { sec: "", month: "", val: -Infinity };
+        let minMonthCell = { sec: "", month: "", val: Infinity };
+
+        ordered.forEach(function (r, yIdx) {
+          const isRowDim = applyAlertFocus && !r.isAlert && state.selectedSectorId !== r.id;
+          MONTHS.forEach(function (m, xIdx) {
+            const val = Number(r.raw.monthlyReturns[m]);
+            if (val > maxMonthCell.val) maxMonthCell = { sec: r.name, month: m, val: val };
+            if (val < minMonthCell.val) minMonthCell = { sec: r.name, month: m, val: val };
+            const isSelectedRow = state.selectedSectorId === r.id;
+            const isSelectedCol = state.selectedMonth === m;
+            let borderColor = "#0b1120";
+            let borderWidth = 1;
+            let borderType = "solid";
+            if (isSelectedRow && isSelectedCol) {
+              borderColor = theme.focusLine;
+              borderWidth = 2.6;
+            } else if (isSelectedCol) {
+              borderColor = theme.monthBorder;
+              borderWidth = 2.0;
+              borderType = "dashed";
+            } else if (isSelectedRow) {
+              borderColor = theme.focusRing;
+              borderWidth = 2.0;
+            } else if (applyAlertFocus && r.isAlert) {
+              borderColor = theme.alert;
+              borderWidth = 1.4;
+              borderType = theme.alertBorderType;
+            }
+            heatData.push({
+              value: [xIdx, yIdx, val],
+              sectorId: r.id,
+              sectorName: r.name,
+              isAlert: r.isAlert,
+              month: m,
+              label: {
+                color: isRowDim ? "rgba(148,163,184,0.42)" : "#f8fafc",
+                fontWeight: !isRowDim && (isSelectedCol || (applyAlertFocus && r.isAlert)) ? 700 : 400,
+              },
+              itemStyle: {
+                borderColor: borderColor,
+                borderWidth: borderWidth,
+                borderType: borderType,
+                opacity: isRowDim ? 0.2 : 1,
+              },
+            });
+          });
+        });
+
+        const divColors = theme.diverging;
+        const heatMarkLines = [
+          {
+            xAxis: "2024-09",
+            lineStyle: { color: theme.policyLine, type: "dashed", width: 1.5 },
+            label: { show: true, position: "end", formatter: "9·24 拐点月", color: theme.policyText, fontSize: 11 },
+          },
+        ];
+        if (state.selectedMonth && state.selectedMonth !== "2024-09") {
+          heatMarkLines.push({
+            xAxis: state.selectedMonth,
+            lineStyle: { color: theme.monthBorder, type: "dashed", width: 2 },
+            label: { show: true, position: "end", formatter: "高亮：" + state.selectedMonth, color: "#f8fafc", fontSize: 11, fontWeight: 700 },
+          });
+        }
+
+        chartHeatmap.setOption({
+          backgroundColor: "transparent",
+          grid: { left: 118, right: 88, top: 26, bottom: 38 },
+          tooltip: {
+            position: "top",
+            backgroundColor: axis.tooltipBg,
+            borderColor: axis.tooltipBorder,
+            textStyle: { color: axis.tooltipText, fontSize: 12 },
+            formatter: function (params) {
+              const d = params.data;
+              if (!d) return "";
+              const val = d.value[2];
+              return (
+                '<div style="font-weight:700;margin-bottom:3px;">' + d.sectorName + (d.isAlert ? " ⚠" : "") + " ｜ " + d.month + "</div>" +
+                "<div>单月涨跌幅：<strong>" + VisKit.fmtArrowPct(val) + "</strong></div>" +
+                '<div style="color:#38bdf8;font-size:11px;margin-top:3px;">点击单元格：锁定该行业并在视图 2 高亮 ' + d.month + " 背景区间</div>"
+              );
+            },
+          },
+          xAxis: {
+            type: "category",
+            data: MONTHS,
+            triggerEvent: true, // 允许直接点击 X 轴月份标签联动视图 2
+            splitArea: { show: false },
+            axisLabel: {
+              fontSize: 11.5,
+              color: function (val) {
+                return state.selectedMonth === val ? "#ffffff" : axis.textColor;
+              },
+              fontWeight: function (val) {
+                return state.selectedMonth === val ? 700 : 400;
+              },
+            },
+            axisLine: { lineStyle: { color: axis.lineColor } },
+          },
+          yAxis: {
+            type: "category",
+            data: yLabels,
+            splitArea: { show: false },
+            axisLabel: {
+              fontSize: 11.5,
+              color: function (val, idx) {
+                const row = ordered[idx];
+                if (!row) return axis.textColor;
+                if (applyAlertFocus && !row.isAlert && state.selectedSectorId !== row.id) return "#475569";
+                if (row.isAlert) return theme.alertText;
+                return axis.textColor;
+              },
+            },
+            axisLine: { lineStyle: { color: axis.lineColor } },
+          },
+          visualMap: {
+            min: -25,
+            max: 25,
+            calculable: false,
+            orient: "vertical",
+            right: 12,
+            top: "center",
+            itemHeight: 220,
+            text: ["≥+25%", "≤-25%"],
+            textStyle: { color: axis.textColor, fontSize: 11 },
+            inRange: {
+              color: divColors, // 对称发散色板，绝无彩虹色（R13 / R14 / R16）
+            },
+          },
+          series: [
+            {
+              name: "行业月度涨跌幅",
+              type: "heatmap",
+              data: heatData,
+              label: {
+                show: true,
+                color: "#f8fafc",
+                fontSize: 10.5,
+                fontFamily: "Consolas, monospace",
+                formatter: function (p) {
+                  const v = p.data.value[2];
+                  return (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+                },
+              },
+              emphasis: {
+                itemStyle: {
+                  borderColor: theme.focusLine,
+                  borderWidth: 2,
+                },
+              },
+              markLine: {
+                symbol: ["none", "none"],
+                silent: true,
+                data: heatMarkLines,
+              },
+            },
+          ],
+        }, true);
+
+        // 动态更新视图 3 文字替代说明（R27）
+        const sepAllUp = SECTORS.filter(function (s) { return s.monthlyReturns["2024-09"] > 0; }).length;
+        const janDown = SECTORS.filter(function (s) { return s.monthlyReturns["2024-01"] < 0; }).length;
+        const heatBullets = [
+          "全年单月涨幅极值：" + maxMonthCell.sec + " 在 " + maxMonthCell.month + " 上涨 " + VisKit.fmtPct(maxMonthCell.val) +
+            "；单月跌幅极值：" + minMonthCell.sec + " 在 " + minMonthCell.month + " 下跌 " + VisKit.fmtPct(minMonthCell.val) + "。",
+          "结构切换特征：2024 年 1 月有 " + janDown + " / 12 个行业收跌，而2024 年 9 月全部 " + sepAllUp + " / 12 个行业实现普涨。",
+          "10 月起进入显著分化阶段，信息技术与部分成长板块延续走强，而能源、主要消费与传统周期板块回吐整理。",
+        ];
+        if (applyAlertFocus) {
+          const alertNames = sectorRows.filter(function (r) { return r.isAlert; }).map(function (r) { return r.name; }).join("、");
+          heatBullets.unshift("当前热力图处于 Focus+Context 告警聚焦模式：突出展示 " + alertCount + " 个超限行业（" + alertNames + "），其余行业淡化为背景参照。");
+        }
+        if (state.selectedMonth) {
+          const mRanked = sectorRows.slice().sort(function (a, b) {
+            return a.raw.monthlyReturns[state.selectedMonth] - b.raw.monthlyReturns[state.selectedMonth];
+          });
+          heatBullets.unshift("当前联动高亮月份【" + state.selectedMonth + "】：当月最弱三行业为 " +
+            mRanked.slice(0, 3).map(function (r) { return r.name + "(" + VisKit.fmtPct(r.raw.monthlyReturns[state.selectedMonth]) + ")"; }).join("、") + "，已在视图 2 同步高亮。");
+        }
+        VisKit.renderAltSummary("#alt3", "视图 3：12 组行业 × 12 月份轮动热力图", heatBullets);
+      }
+
+      // 缓存最新区间计算结果供 CSV 导出使用
+      let latestSectorRows = [];
+
+      // 统一刷新全部视图
+      function refreshAll(skipTrend) {
+        const sectorRows = computeAllSectors();
+        latestSectorRows = sectorRows;
+        const summary = computeMarketSummary(sectorRows);
+        renderStatusAndKPI(sectorRows, summary);
+        renderTreemap(sectorRows);
+        renderRiskChart(sectorRows);
+        if (!skipTrend) renderTrendChart(sectorRows);
+        else updateTrendAltSummary(sectorRows);
+        renderHeatmap(sectorRows);
+      }
+
+      // 切换选中聚焦行业（跨视图联动 Connect / Select）
+      function toggleSelectSector(sectorId) {
+        state.selectedSectorId = state.selectedSectorId === sectorId ? null : sectorId;
+        refreshAll(false);
+      }
+
+      // 切换视图 3 月份列高亮并联动映射至视图 2 走势图背景区间（Connect / Select R26）
+      function toggleSelectMonth(monthStr) {
+        if (!monthStr || state.selectedMonth === monthStr) {
+          state.selectedMonth = null;
+        } else {
+          state.selectedMonth = monthStr;
+          // 若当前 dataZoom 窗口完全不包含目标月份，自动恢复全年视图确保高亮背景立即可见（缩小评估鸿沟 R27）
+          const mb = getMonthDateBounds(monthStr);
+          if (mb && (state.endIdx < mb.startIdx || state.startIdx > mb.endIdx)) {
+            state.startIdx = 0;
+            state.endIdx = DATES.length - 1;
+            state.phase = "full";
+            syncPhaseButtons();
+          }
+        }
+        refreshAll(false);
+      }
+
+      // 绑定三张截面图的点击跨视图联动
+      chartTreemap.on("click", function (params) {
+        if (params.data && params.data.sectorId) {
+          toggleSelectSector(params.data.sectorId);
+        }
+      });
+      chartRisk.on("click", function (params) {
+        if (params.data && params.data.sectorId) {
+          toggleSelectSector(params.data.sectorId);
+        }
+      });
+      chartHeatmap.on("click", function (params) {
+        // 支持点击 X 轴月份刻度标签单独高亮该月列（R26）
+        if (params.componentType === "xAxis" && typeof params.value === "string") {
+          toggleSelectMonth(params.value);
+          return;
+        }
+        // 点击单元格：同步锁定行业 + 高亮对应月份到视图 2（重复点击同一单元格则取消）
+        if (params.data && params.data.sectorId) {
+          const sameCell = state.selectedSectorId === params.data.sectorId && state.selectedMonth === params.data.month;
+          if (sameCell) {
+            state.selectedSectorId = null;
+            state.selectedMonth = null;
+          } else {
+            state.selectedSectorId = params.data.sectorId;
+            state.selectedMonth = params.data.month;
+            const mb = getMonthDateBounds(params.data.month);
+            if (mb && (state.endIdx < mb.startIdx || state.startIdx > mb.endIdx)) {
+              state.startIdx = 0;
+              state.endIdx = DATES.length - 1;
+              state.phase = "full";
+              syncPhaseButtons();
+            }
+          }
+          refreshAll(false);
+        }
+      });
+
+      // 点击顶部状态条月份高亮胶囊可一键清除
+      document.getElementById("statusMonth").addEventListener("click", function () {
+        toggleSelectMonth(null);
+      });
+
+      // 绑定视图 2 全局时间轴 dataZoom 刷选联动（实时重算 KPI、树图与风控条形图 R26）
+      let zoomTimer = null;
+      chartTrend.on("datazoom", function (evt) {
+        const opt = chartTrend.getOption();
+        const dz = opt.dataZoom && opt.dataZoom[0];
+        if (!dz) return;
+        let s = typeof dz.startValue === "number" ? dz.startValue : Math.round((dz.start / 100) * (DATES.length - 1));
+        let e = typeof dz.endValue === "number" ? dz.endValue : Math.round((dz.end / 100) * (DATES.length - 1));
+        s = Math.max(0, Math.min(DATES.length - 2, s));
+        e = Math.max(s + 1, Math.min(DATES.length - 1, e));
+        if (s === state.startIdx && e === state.endIdx) return;
+        state.startIdx = s;
+        state.endIdx = e;
+        state.phase = "custom";
+        syncPhaseButtons();
+        clearTimeout(zoomTimer);
+        zoomTimer = setTimeout(function () {
+          // 重算 KPI、树图、风控条形图与热力图状态（不打断正在拖拽的 dataZoom 句柄，仅更新其余联动视图）
+          refreshAll(true);
+        }, 80);
+      });
+
+      // 快捷阶段按钮组（R21 阶段拆解观察阶段差异）
+      function syncPhaseButtons() {
+        document.querySelectorAll("[data-phase]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-phase") === state.phase);
+        });
+      }
+      document.querySelectorAll("[data-phase]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const p = btn.getAttribute("data-phase");
+          state.phase = p;
+          if (p === "full") { state.startIdx = 0; state.endIdx = DATES.length - 1; }
+          else if (p === "pre924") { state.startIdx = 0; state.endIdx = IDX_923; }
+          else if (p === "post924") { state.startIdx = IDX_924; state.endIdx = DATES.length - 1; }
+          else if (p === "q1") { state.startIdx = 0; state.endIdx = IDX_Q1_END; }
+          else if (p === "q4") { state.startIdx = IDX_Q4_START; state.endIdx = DATES.length - 1; }
+          syncPhaseButtons();
+          refreshAll(false);
+        });
+      });
+
+      // 涨跌基准切换（较 2023-12-29 vs 较 2024-01-02）
+      document.querySelectorAll("#basisToggle button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.basis = btn.getAttribute("data-basis");
+          document.querySelectorAll("#basisToggle button").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          refreshAll(false);
+        });
+      });
+
+      // 仅高亮告警板块开关
+      const btnOnlyAlert = document.getElementById("btnOnlyAlert");
+      btnOnlyAlert.addEventListener("click", function () {
+        state.onlyHighlightAlert = !state.onlyHighlightAlert;
+        btnOnlyAlert.classList.toggle("active", state.onlyHighlightAlert);
+        btnOnlyAlert.setAttribute("aria-pressed", String(state.onlyHighlightAlert));
+        refreshAll(true);
+      });
+
+      // 视图 4 指标切换
+      document.querySelectorAll("#riskMetricToggle button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.riskMetric = btn.getAttribute("data-metric");
+          document.querySelectorAll("#riskMetricToggle button").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          refreshAll(true);
+        });
+      });
+
+      // 风控阈值滑块实时联动（同时刷新树图告警框、条形图告警线与顶部告警 KPI）
+      const sliderDd = document.getElementById("sliderDd");
+      const sliderVol = document.getElementById("sliderVol");
+      sliderDd.addEventListener("input", function () {
+        state.ddThreshold = Number(sliderDd.value);
+        document.getElementById("valDd").textContent = "≥ " + state.ddThreshold + "%";
+        refreshAll(true);
+      });
+      sliderVol.addEventListener("input", function () {
+        state.volThreshold = Number(sliderVol.value);
+        document.getElementById("valVol").textContent = "≥ " + state.volThreshold + "%";
+        refreshAll(true);
+      });
+
+      // 视图 2 广度口径切换
+      document.querySelectorAll("#breadthToggle button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.breadthMode = btn.getAttribute("data-breadth");
+          document.querySelectorAll("#breadthToggle button").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          refreshAll(false);
+        });
+      });
+
+      // 视图 3 Focus+Context：仅高亮触发告警行业 / 显示全部 12 组行业
+      document.querySelectorAll("#heatAlertFilterToggle button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.heatOnlyAlert = btn.getAttribute("data-heat-filter") === "alert";
+          document.querySelectorAll("#heatAlertFilterToggle button").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          refreshAll(true);
+        });
+      });
+
+      // 视图 3 行业排序重构
+      document.querySelectorAll("#heatSortToggle button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.heatSort = btn.getAttribute("data-sort");
+          document.querySelectorAll("#heatSortToggle button").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          refreshAll(true);
+        });
+      });
+
+      // 导出当前区间风控告警清单 CSV（利用 VisKit.downloadCSV，供晨会留痕 R24 / R27）
+      let exportTipTimer = null;
+      document.getElementById("btnExportAlertCsv").addEventListener("click", function () {
+        const startDate = DATES[state.startIdx];
+        const endDate = DATES[state.endIdx];
+        const rangeLabel = startDate + " 至 " + endDate;
+        const thresholdLabel = "最大回撤>=" + state.ddThreshold + "% 或 年化波动>=" + state.volThreshold + "%";
+        const alertRows = latestSectorRows
+          .filter(function (r) { return r.isAlert; })
+          .sort(function (a, b) { return b.ddAbs - a.ddAbs; });
+        const isFallbackAll = alertRows.length === 0;
+        const targetRows = isFallbackAll
+          ? latestSectorRows.slice().sort(function (a, b) { return b.ddAbs - a.ddAbs; })
+          : alertRows;
+
+        const headers = [
+          "监控区间",
+          "告警阈值口径",
+          "行业板块",
+          "指数代码",
+          "告警等级",
+          "行业总市值快照(亿元)",
+          "占所选行业市值数值之和(%)",
+          "区间涨跌幅(%)",
+          "区间最大回撤(%)",
+          "最大回撤峰值日期",
+          "最大回撤谷值日期",
+          "区间年化波动率(%)",
+          "关联真实龙头股及2024涨跌幅/最大回撤(18股池匹配)",
+        ];
+
+        const rows = targetRows.map(function (r) {
+          const leaders = DS.stocks.filter(function (st) { return st.sector === r.name; });
+          const leaderStr = leaders.length > 0
+            ? leaders.map(function (st) {
+                return st.name + "(" + st.code + "): 2024涨跌" + VisKit.fmtPct(st.retPrevYear) + "/最大回撤" + st.maxDrawdown.toFixed(2) + "%";
+              }).join("；")
+            : "数据集18龙头样本池未涵盖该行业个股";
+          return [
+            rangeLabel,
+            thresholdLabel,
+            r.name,
+            r.code,
+            isFallbackAll ? "正常(未超限)" : r.alertLevel,
+            r.mcap.toFixed(1),
+            r.mcapShare.toFixed(1),
+            r.ret.toFixed(2),
+            r.maxDd.toFixed(2),
+            r.peakDate,
+            r.troughDate,
+            r.annVol.toFixed(2),
+            leaderStr,
+          ];
+        });
+
+        const prefix = isFallbackAll ? "A股风控全行业底稿_" : "A股风控告警清单_";
+        const filename = prefix + startDate + "_至_" + endDate + ".csv";
+        VisKit.downloadCSV(filename, headers, rows);
+
+        const fb = document.getElementById("exportFeedback");
+        if (fb) {
+          fb.textContent = isFallbackAll
+            ? "✓ 0超限，已导出全12组行业底稿 CSV"
+            : "✓ 已导出 " + rows.length + " 条告警线索 CSV";
+          clearTimeout(exportTipTimer);
+          exportTipTimer = setTimeout(function () { fb.textContent = ""; }, 4500);
+        }
+      });
+
+      // 取消行业锁定
+      document.getElementById("btnClearSector").addEventListener("click", function () {
+        state.selectedSectorId = null;
+        refreshAll(false);
+      });
+
+      // 一键重置全部筛选（R26 / R27）
+      document.getElementById("btnResetAll").addEventListener("click", function () {
+        state.startIdx = 0;
+        state.endIdx = DATES.length - 1;
+        state.phase = "full";
+        state.basis = "prevYear";
+        state.selectedSectorId = null;
+        state.selectedMonth = null;
+        state.ddThreshold = 25;
+        state.volThreshold = 35;
+        state.onlyHighlightAlert = false;
+        state.heatOnlyAlert = false;
+        state.riskMetric = "dd";
+        state.breadthMode = "sector12";
+        state.heatSort = "retPrevYear";
+
+        sliderDd.value = "25";
+        sliderVol.value = "35";
+        document.getElementById("valDd").textContent = "≥ 25%";
+        document.getElementById("valVol").textContent = "≥ 35%";
+        btnOnlyAlert.classList.remove("active");
+        btnOnlyAlert.setAttribute("aria-pressed", "false");
+        syncPhaseButtons();
+        document.querySelectorAll("#basisToggle button").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-basis") === "prevYear");
+        });
+        document.querySelectorAll("#riskMetricToggle button").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-metric") === "dd");
+        });
+        document.querySelectorAll("#breadthToggle button").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-breadth") === "sector12");
+        });
+        document.querySelectorAll("#heatAlertFilterToggle button").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-heat-filter") === "all");
+        });
+        document.querySelectorAll("#heatSortToggle button").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-sort") === "retPrevYear");
+        });
+        refreshAll(false);
+      });
+
+      // 顶栏色盲友好模式一键切换（R14）
+      VisKit.initColorblindToggle("#btnColorblind", function () {
+        refreshAll(false);
+      });
+
+      // 页脚真实来源与缺失边界声明（R23）
+      VisKit.renderFooterMeta("#pageFooter", DS.meta);
+      const footerEl = document.getElementById("pageFooter");
+      const extraNote = document.createElement("div");
+      extraNote.style.marginTop = "6px";
+      extraNote.innerHTML =
+        "<strong>风控口径与数据边界声明（R23）：</strong>行情最细粒度为日线（242 交易日），不含盘中分钟级/Tick 数据；市场涨跌广度统计样本为数据集内 选取的 12 个行业与 18 只核心龙头股池，非全 A 股 5000+ 家实时统计；" +
+        DS.meta.noteMissingData;
+      footerEl.appendChild(extraNote);
+
+      // 渲染右侧可折叠设计理由卡侧栏（R30，严格覆盖全部 4 个视图及对应规则编号）
+      VisKit.initRationaleDrawer("#btnRationale", [
+        {
+          viewName: "12 组行业市值结构与区间涨跌全景",
+          chartType: "二维矩形树图（Treemap）",
+          encoding: "行业总市值快照（比率型）→ 矩形面积；区间涨跌幅（比率型，含正负零点）→ 对称发散色板（深色屏色盲模式下采用暖橙涨/提亮安全蓝跌）；风控超限状态（有序告警）→ 常规模式亮琥珀实框、色盲模式自动切换为亮洋红(#e879f9)虚线框 + ⚠ 符号，彻底防与暖橙上涨冲突；点击选中 → 亮青/纯白外框。",
+          interaction: "点击行业块联动高亮并叠加该行业走势（Select / Connect）；切换「较2023年末/较首日收盘」口径（Encode）；一键「仅高亮告警板块」降噪（Filter）；随走势图时间轴刷选实时重算涨跌（Connect）。",
+          rules: ["R04", "R07", "R08", "R09", "R11", "R12", "R13", "R14", "R15", "R24", "R26"],
+          theoryNote: "遵循 R04 面向券商首屏提供所选行业市值结构概览；依 R08/R09 严格保证面积与行业市值成正比并在块内叠加数值标签以缓解斯蒂文思面积感知低估（p≈0.7）；依 R11+R14+R15 在色盲模式下将风控告警由琥珀切换为高分离度亮洋红+虚线并提亮深色屏下跌亮蓝，实现涨跌与告警通道完全正交。",
+          tradeoff: "矩形树图利用面积编码体量结构，不适合精确比较相近市值的细微差距或直观排序风险深度；因此右侧紧邻配置视图 4（零基线水平排序条形图）补足精确数值对比与排名。",
+        },
+        {
+          viewName: "主要宽基指数净值、沪深两市总成交额与涨跌广度",
+          chartType: "上下对齐三面板联动图（标准化折线图 + 零基线成交额柱图 + 零基线广度柱图）",
+          encoding: "交易日期（区间型）→ 共享水平 X 轴；指数与所选行业同基准净值（基期=100）→ 上面板垂直位置；两市日成交额（亿元）→ 中面板零基线柱体高度；每日上涨行业/龙头数 → 下面板零基线柱体高度；9·24 节点与热力图选中月份 → 跨三面板垂直标注线与阴影背景区。",
+          interaction: "拖动底部 dataZoom 或点击顶栏阶段按钮自由缩放并实时重算全页视图（Explore / Filter / Connect）；响应视图 3 热力图月份列点击，在三面板同步阴影高亮该月完整交易日区间（Connect）；图例点击增减指数（Filter）；切换 12 组行业 / 18 龙头广度口径（Reconfigure）；垂直十字准线同步读数（Abstract/Elaborate）。",
+          rules: ["R10", "R11", "R14", "R15", "R17", "R18", "R20", "R21", "R25", "R26", "R29"],
+          theoryNote: "依 R10 将不同点位基数的宽基指数统一指数化（基期=100）；依 R20 彻底规避同图双 Y 轴，改为三个独立垂直 grid 上下对齐；依 R17 对中/下面板柱图强制零基线，并在上面板折线图轴标题显式注明“非零起点”；依 R14 在深色屏色盲模式提亮下跌亮蓝柱色(#38bdf8)提升可读性；依 R26/R29 实现热力图月份列与 9·24 政策节点联动标注。",
+          tradeoff: "单张时间序列无法同时清晰展示 12 个行业的全部日线而不陷入意大利面条效应（R15）；故默认仅展示核心宽基指数，按需通过点击任意行业动态叠加 1 条高对比聚焦曲线对比大盘。",
+        },
+        {
+          viewName: "12 组行业 × 12 个月轮动强弱热力图",
+          chartType: "二维矩阵热力图（Heatmap）+ Focus+Context 告警聚焦 + 月份快选联动栏",
+          encoding: "自然月份（区间型 1–12 月）→ X 轴位置；12 组行业（类别型）→ Y 轴位置；单月涨跌幅（比率型）→ 对称截断发散色板（[-25%, +25%]）+ 单元格精确百分比数字；告警聚焦模式下非告警行以低透明度(0.2)作上下文降噪，告警行加亮琥珀/洋红边框突出。",
+          interaction: "一键切换「显示全部 12 组行业 / 仅高亮触发告警行业」（Filter，Focus+Context）；点击 X 轴月份刻度、顶部月份胶囊或单元格，同步在视图 2 三面板高亮该月背景区间并锁定行业对照（Select / Connect）；一键按 4 种口径重排行业纵轴（Reconfigure）；悬停查看单月明细（Abstract/Elaborate）。",
+          rules: ["R05", "R11", "R13", "R14", "R15", "R16", "R21", "R24", "R26", "R27"],
+          theoryNote: "遵循 R13 与 R16 严禁使用彩虹色板，采用零点中性深灰的对称发散色板；依 R11+R15 引入 Focus+Context 告警行业降噪模式，在不丢失全市场 12 组行业空间定位的前提下让高危板块预注意弹出；依 R26 实现点击月份列直达视图 2 背景区间高亮，方便晨会迅速追查集中回撤月份。",
+          tradeoff: "月度聚合隐藏了月内剧烈日内/周内波动与盘中峰值回撤（例如 10 月上旬冲高回落）；通过点击任意月份列直接联动高亮视图 2 的日线走势与成交额区间，已打通月度宏观格局到日度明细的追查闭环。",
+        },
+        {
+          viewName: "风控异常阈值告警、峰谷与线索和行业指标排行",
+          chartType: "零基线水平排序条形图（Horizontal Bar Chart）+ 动态阈值滑块 + 峰谷/龙头线索排查卡 + CSV 导出",
+          encoding: "行业名称（类别型）→ Y 轴排序位置；最大回撤幅度 / 年化波动率 / 区间涨跌幅（比率型）→ 共同零基线水平长度；超限告警状态 → 常规琥珀色/色盲亮洋红(#e879f9)叠加白色虚线边框 + 垂直阈值虚线 + ⚠ 符号（常规未超限蓝在色盲模式切中性灰防与下跌蓝冲突）；下方线索卡展示最大回撤峰谷起止日期与 18 股池真实匹配龙头（高对比涨跌色 + ▲/▼ 冗余编码）。",
+          interaction: "拖动最大回撤与年化波动率滑块实时更新全页告警集合及视图 3 聚焦行（Filter / Connect）；切换「最大回撤 / 年化波动 / 区间涨跌」排序视角（Reconfigure）；点击条形或下方告警线索卡锁定行业对照走势（Select / Connect）；一键导出当前区间风控告警清单 CSV 供晨会留痕（Abstract/Elaborate）。",
+          rules: ["R06", "R08", "R09", "R11", "R12", "R14", "R15", "R17", "R23", "R24", "R26", "R27", "R28", "R30"],
+          theoryNote: "遵循 R06 通道有效性最高优先级——共同零基线上的对齐长度，严格遵守 R17 绝不截断零基线；依 R11+R14+R15 解决色盲模式下暖橙上涨、提亮蓝下跌、亮洋红虚线告警与中性灰正常柱的四通道防冲突问题；依 R23 仅动态匹配 STOCK_DATASET.stocks 真实归属龙头，未覆盖行业诚实标注边界绝不编造；依 R27/R28 补充峰谷日期与 CSV 导出以服务券商晨会留痕闭环。",
+          tradeoff: "受限于 18 只跨行业代表龙头样本池覆盖范围，并非全部 12 组行业均含成份个股明细（如房地产、能源仅提供官方行业指数峰谷回撤）；且单次条形图仅按单一主轴排序，通过一键切指标、线索卡展开与 CSV 导出实现完整风控核查。",
+        },
+      ]);
+
+      // 首次全量渲染
+      refreshAll(false);
+    })();
+  </script>
+</body>
+</html>

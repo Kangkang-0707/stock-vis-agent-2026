@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>可视化设计 Agent — 2024 A 股多角色可视化对比门户</title>
+  <link rel="stylesheet" href="./assets/base-theme.css" />
+  <style>
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 { margin: 8px 0; font-size: 22px; }
+    .hero p { margin: 6px 0 0; color: var(--text-muted); max-width: 920px; }
+    .section-heading {
+      margin: 22px 0 12px;
+      font-size: 16.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .stress-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .role-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .role-card h2 { margin: 4px 0 6px; font-size: 16.5px; }
+    .role-meta { font-size: 12.5px; color: var(--text-muted); margin: 3px 0; }
+    .role-meta strong { color: var(--text); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .pill.pass { background: rgba(28,138,92,0.12); border-color: rgba(28,138,92,0.35); color: var(--down); }
+    .pill.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .compare-table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    table.compare-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+    table.compare-tbl th, table.compare-tbl td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.compare-tbl th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .topbar{position:relative}
+    .section-heading{font-size:19px;margin-top:26px}
+    .role-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .role-card h2{font-size:19px;line-height:1.4;margin:10px 0 8px}
+    .role-card p{font-size:14px;line-height:1.75}
+    .role-card .btn{justify-content:center;text-decoration:none}
+    .role-card:focus-within{outline:2px solid var(--accent)}
+    .role-card .role-badge{align-self:flex-start}
+    .role-grid .role-card{border-top:3px solid var(--accent)}
+    .role-grid .role-card .stat{font:600 24px var(--font-mono);color:#193e78;margin:0}
+    .role-grid .role-card .u{font-size:12px;color:var(--text-subtle);margin:0 0 6px}
+    .compare-table-wrap{max-width:100%}.compare-tbl{min-width:820px}
+    .stress-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .stress-grid .role-card h2{font-size:16.5px}
+    @media(max-width:1120px){.role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:800px){.stress-grid{grid-template-columns:1fr}}
+    @media(max-width:590px){.role-grid{grid-template-columns:1fr}.topbar{padding:14px}.page-wrap{padding:12px}}
+    .second-look{display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--surface);border:1px solid var(--border);border-left:4px solid #237665;border-radius:12px;padding:16px 20px;box-shadow:var(--shadow)}
+    .second-look h2{font-size:17px;margin:0 0 6px;line-height:1.45}
+    .second-look p{font-size:14px;line-height:1.65;margin:0;color:var(--text-muted)}
+    .second-look .btn{flex-shrink:0;text-decoration:none;justify-content:center}
+    @media(max-width:800px){.second-look{align-items:stretch;flex-direction:column;gap:10px}}
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-title-wrap">
+    <span class="role-badge">股票可视化设计 Agent</span>
+    <h1>2024 年 A 股，四种看法</h1>
+    <p class="subtitle">同一份行情数据，分别用于市场监测、组合研究、个人复盘和新闻核查。</p>
+  </div>
+  <button class="btn" id="btnColorblind" type="button">色盲友好模式</button>
+</header>
+<main class="page-wrap" style="max-width:1480px;margin:0 auto;padding:0 clamp(14px,3vw,36px) 32px">
+  <h2 class="section-heading">选择一个问题开始</h2>
+  <div class="role-grid">
+    <article class="role-card">
+      <div><span class="role-badge">证券公司</span><h2>哪些行业需要留意？</h2><p class="stat">12 组行业</p><p class="u">指数走势与行业市值快照</p><p class="role-meta">调节回撤和波动率阈值，找出触发告警的行业，再从月度热力图回到对应时段。</p></div>
+      <a class="btn btn-primary" href="./roles/broker.html">进入风控大屏 →</a>
+    </article>
+    <article class="role-card">
+      <div><span class="role-badge">量化研究员</span><h2>两只股票能分散风险吗？</h2><p class="stat">18 × 18</p><p class="u">日收益率相关矩阵</p><p class="role-meta">点选一对股票，比较单股与等权组合的净值、回撤及收益分布。筛选结果可导出。</p></div>
+      <a class="btn btn-primary" href="./roles/quant.html">进入分析工作台 →</a>
+    </article>
+    <article class="role-card">
+      <div><span class="role-badge">普通股民</span><h2>销量涨，股价也会涨吗？</h2><p class="stat">7 / 11</p><p class="u">销量同比增长的月份中，股价收涨的月数</p><p class="role-meta">跟随比亚迪的月度销量和股价看完全年，再按自己的买入和卖出日期试算持有收益。</p></div>
+      <a class="btn btn-primary" href="./roles/retail.html">查看比亚迪复盘 →</a>
+    </article>
+    <article class="role-card">
+      <div><span class="role-badge">财经记者</span><h2>反弹中谁跑赢了大盘？</h2><p class="stat">9 / 18</p><p class="u">9 月 24 日起至年末跑赢沪深 300 的样本股</p><p class="role-meta">核对两段行情的基准，切换行业、比较个股，查看带有日期和样本范围的新闻导语。</p></div>
+      <a class="btn btn-primary" href="./roles/journalist.html">打开新闻专题 →</a>
+    </article>
+  </div>
+  <section class="second-look" aria-labelledby="retailCompareTitle">
+    <div>
+      <h2 id="retailCompareTitle">招商银行和中国平安，谁涨得多、回撤小？</h2>
+      <p>普通股民也可以在电脑上比较两只股票。点选 9 月，再与全年对照，看看涨幅排序和最大回撤怎么变。</p>
+    </div>
+    <a class="btn" href="./roles/retail_compare.html">打开双股对比 →</a>
+  </section>
+  <h2 class="section-heading">三次压力测试</h2>
+  <div class="stress-grid">
+    <article class="role-card"><div><span class="role-badge">01</span><h2>用 3D 饼图看十二只持仓？</h2><p class="role-meta">相近的扇区容易受透视影响。改按示例权重排序，再对照各自的收益贡献。</p></div>
+      <a class="btn" href="./roles/stress_3d_pie.html">比较持仓权重 →</a></article>
+    <article class="role-card"><div><span class="role-badge">02</span><h2>五天的反弹有多大？</h2><p class="role-meta">保留用户坚持的截断轴和标题，同时展示风险说明。切换到零基线，观察同一段涨幅。</p></div>
+      <a class="btn" href="./roles/stress_title_insist.html">切换纵轴范围 →</a></article>
+    <article class="role-card"><div><span class="role-badge">03</span><h2>两条曲线重合就有关联吗？</h2><p class="role-meta">缺少白酒销量，经确认换用比亚迪数据。对照双轴图、上下分面图和月度散点，检查相关性。</p></div>
+      <a class="btn" href="./roles/stress_dual_axis.html">对照两种口径 →</a></article>
+  </div>
+  <h2 class="section-heading">四种设计的取舍</h2>
+  <section class="compare-table-wrap" aria-label="四个角色的输出比较" tabindex="0">
+    <table class="compare-tbl"><thead><tr><th>对比维度</th><th>证券公司</th><th>量化研究员</th><th>普通股民</th><th>财经记者</th></tr></thead><tbody>
+      <tr><td>范围</td><td>指数、行业、成交额与样本广度</td><td>18 只样本股的日收益率</td><td>比亚迪与行业、大盘基准</td><td>市场、行业及代表个股</td></tr>
+      <tr><td>视图</td><td>4 张图，树图、指数走势、热力图、告警条形图</td><td>4 张图和 1 张明细表，含气泡图、矩阵和分布图</td><td>手机复盘 5 组，电脑双股对比 3 组</td><td>5 组视图，从指数概览到双股对照</td></tr>
+      <tr><td>编码</td><td>面积看规模，填色看涨跌</td><td>位置看风险与收益，面积看市值</td><td>共享时间轴，柱长对照月度变化</td><td>位置与连线突出阶段差异</td></tr>
+      <tr><td>交互</td><td>调节阈值，点击月份联动走势</td><td>选择股票对，重算组合指标</td><td>切换事件、选择月份、调整持有区间</td><td>筛选样本，复制核查后的导语</td></tr>
+      <tr><td>信息密度</td><td>大屏集中监测，较高</td><td>桌面并列图表，高</td><td>手机逐段阅读，较低</td><td>专题分区阅读，中等</td></tr>
+      <tr><td>叙事</td><td>从全局钻取异常</td><td>读者自主探索</td><td>先给线索，后开放试算</td><td>注释图表与分区海报</td></tr>
+    </tbody></table>
+  </section>
+    <footer class="page-footer" id="pageFooter"></footer>
+  </main>
+
+  <script src="./data/dataset.js"></script>
+  <script src="./assets/common-utils.js"></script>
+  <script>
+    (function () {
+      if (window.STOCK_DATASET) {
+        VisKit.renderFooterMeta("#pageFooter", window.STOCK_DATASET.meta);
+      }
+      VisKit.initColorblindToggle("#btnColorblind", function () {});
+    })();
+  </script>
+</body>
+</html>

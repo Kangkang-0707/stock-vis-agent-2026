@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2024 年 12 只示例持仓权重排序与收益贡献复盘 — 股票可视化设计 Agent</title>
+  <link rel="stylesheet" href="../assets/base-theme.css" />
+  <style>
+    .method-note {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 11px 16px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(37, 99, 235, 0.22);
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .method-note p {
+      margin: 2px 0 0;
+      color: var(--text-muted);
+    }
+    .legend-inline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .legend-chip:hover {
+      border-color: var(--accent);
+    }
+    .legend-chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn:hover {
+      color: var(--text);
+    }
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .focus-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .focus-banner strong {
+      color: var(--text);
+    }
+    .mono {
+      font-family: var(--font-mono);
+    }
+    .chart-box.portfolio-tall {
+      height: 410px;
+    }
+    .chart-box.sector-mid {
+      height: 360px;
+    }
+    .chart-box.trend-mid {
+      height: 360px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title-wrap">
+      <span class="role-badge">普通投资者 · 组合年底复盘（方案 A 替代 3D 饼图）</span>
+      <h1>2024 年 12 只示例持仓权重排序与收益贡献复盘看板</h1>
+      <p class="subtitle">基于 2024 全年 242 个交易日前复权行情与沪深 300 基准，采用零基线水平排序条形图与多视图联动替代 3D 饼图</p>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="../index.html">← 返回门户</a>
+      <button class="btn" id="btnColorblind" type="button">色盲友好模式（橙涨/蓝跌）</button>
+      <button class="btn" id="btnResetAll" type="button">重置筛选与全年视角</button>
+      <button class="btn btn-primary" id="btnRationale" type="button">查看设计理由卡</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- 方案改向说明（R06 / R09 / R15 理论落地） -->
+    <section class="method-note" aria-label="可视化编码改向说明">
+      <div>
+        <strong>编码设计说明（已放弃 3D 饼图 · 遵循 R06 / R09 / R15 / R17）：</strong>
+        <p>
+          12 只示例持仓较多，不利于用饼图精确比较，且 3D 透视可能扭曲面积与权重的对应关系。本页改用<strong>共同零基线水平排序条形图</strong>精确比较权重与收益贡献，并按 5 大行业组统一着色（5 种类别色），点击任意行业或个股即可联动全页。
+        </p>
+      </div>
+      <div class="legend-inline" id="groupLegendBar" aria-label="行业大类快捷筛选"></div>
+    </section>
+
+    <!-- 实时状态栏（缩小评估鸿沟 R27） -->
+    <section class="status-strip" id="statusStrip" aria-live="polite">
+      <div>当前统计区间：<strong id="statusRange">2024 全年（较 2023-12-29，共 242 个交易日）</strong></div>
+      <div>行业筛选：<strong id="statusGroup">全部 5 大行业（12 只持仓，权重合计 100.0%）</strong></div>
+      <div>焦点个股：<strong id="statusStock">比亚迪（002594.SZ）</strong></div>
+    </section>
+
+    <!-- 顶层 4 张直白复盘 KPI 卡（先概览 R25 + 冗余编码 R12/R14） -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- 四个联动视图网格（格式塔邻近与共同区域 R12 + 刷选联动 R26） -->
+    <section class="view-grid">
+      <!-- 视图 1：12 只持仓权重降序水平条形图（替代 3D 饼图主视图） -->
+      <article class="vis-card col-7" data-view-card="portfolio-weights">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title">视图 1：12 只示例持仓权重精确排序（零基线水平条形图）</h2>
+            <p class="vis-card-sub" id="subView1">横轴从 0% 起步（不截断基线），颜色映射 5 大行业组，标签同步展示权重与当前区间涨跌幅；点击条形高亮联动走势</p>
+          </div>
+          <div class="vis-controls">
+            <div class="seg-group" id="sortControls" role="group" aria-label="排序方式切换">
+              <button class="seg-btn active" type="button" data-sort="weight">按权重降序</button>
+              <button class="seg-btn" type="button" data-sort="contrib">按贡献降序</button>
+              <button class="seg-btn" type="button" data-sort="ret">按涨跌幅降序</button>
+            </div>
+          </div>
+        </div>
+        <div id="chart1" class="chart-box portfolio-tall" role="img" aria-label="12只示例持仓权重降序水平条形图，零基线对比各标的配置占比与行业归属"></div>
+        <div id="alt1"></div>
+      </article>
+
+      <!-- 视图 2：个股静态收益贡献（正负发散零基线水平条形图） -->
+      <article class="vis-card col-5" data-view-card="return-contribution">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title">视图 2：单股静态收益贡献拆解（百分点 pp）</h2>
+            <p class="vis-card-sub" id="subView2">口径：期初示例权重 × 区间真实前复权涨跌幅；与视图 1 保持同序对齐，支持切换 9·24 前后观察阶段差异</p>
+          </div>
+          <div class="vis-controls">
+            <div class="seg-group" id="periodControls" role="group" aria-label="收益统计阶段切换">
+              <button class="seg-btn active" type="button" data-period="full">2024全年</button>
+              <button class="seg-btn" type="button" data-period="pre924">9·24前</button>
+              <button class="seg-btn" type="button" data-period="post924">9·24后</button>
+            </div>
+          </div>
+        </div>
+        <div id="chart2" class="chart-box portfolio-tall" role="img" aria-label="12只示例持仓收益贡献正负水平条形图，区分核心盈利拉动项与负贡献拖累项"></div>
+        <div id="alt2"></div>
+      </article>
+
+      <!-- 视图 3：5 大行业大类权重集中度与行业贡献对比 -->
+      <article class="vis-card col-5" data-view-card="sector-concentration">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title">视图 3：5 大行业大类集中度与行业贡献对比</h2>
+            <p class="vis-card-sub" id="subView3">点击任意行业条形即可在全页聚焦该行业成分股（再次点击取消过滤）</p>
+          </div>
+          <div class="vis-controls">
+            <div class="seg-group" id="sectorMetricControls" role="group" aria-label="行业对比指标切换">
+              <button class="seg-btn active" type="button" data-metric="weight">仓位权重(%)</button>
+              <button class="seg-btn" type="button" data-metric="contrib">收益贡献(pp)</button>
+            </div>
+          </div>
+        </div>
+        <div id="chart3" class="chart-box sector-mid" role="img" aria-label="5大行业大类持仓权重集中度与行业收益贡献对比水平条形图"></div>
+        <div id="alt3"></div>
+      </article>
+
+      <!-- 视图 4：示例组合 vs 选中个股 vs 沪深 300 指数化走势（带时间刷选联动） -->
+      <article class="vis-card col-7" data-view-card="portfolio-trend">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title" id="titleView4">视图 4：示例组合 vs 焦点个股 vs 沪深 300（2024 指数化走势）</h2>
+            <p class="vis-card-sub">基期 2024-01-02 = 100（同基准对比，纵轴非零起点）；拖动底部时间轴滑块可实时重算全页区间收益与贡献</p>
+          </div>
+        </div>
+        <div class="focus-banner" id="focusBanner"></div>
+        <div id="chart4" class="chart-box trend-mid" role="img" aria-label="2024年示例组合合成净值、选中焦点个股与沪深300指数化走势对比折线图"></div>
+        <div id="alt4"></div>
+      </article>
+    </section>
+
+    <!-- 数据来源、口径边界与抓取时间页脚（R23） -->
+    <footer class="page-footer" id="pageFooter"></footer>
+  </main>
+
+  <script src="../libs/echarts.min.js"></script>
+  <script src="../data/dataset.js"></script>
+  <script src="../assets/common-utils.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const DS = window.STOCK_DATASET;
+      if (!DS || !Array.isArray(DS.samplePortfolio12) || !Array.isArray(DS.stocks)) {
+        document.body.innerHTML =
+          '<div style="padding:28px;font-family:sans-serif;">未加载到有效的本地真实数据集 <code>../data/dataset.js</code>（缺少 <code>samplePortfolio12</code> 或 <code>stocks</code>）。</div>';
+        return;
+      }
+
+      const dates = DS.dates;
+      const totalDays = dates.length;
+      const idx923 = dates.indexOf("2024-09-23");
+      const idx924 = dates.indexOf("2024-09-24");
+      const idx930 = dates.indexOf("2024-09-30");
+      const hs300 = DS.market.indices.sh000300;
+
+      // 将 samplePortfolio12 与真实 stocks 行情表按股票代码严格关联
+      const stockMap = {};
+      DS.stocks.forEach(function (s) {
+        stockMap[s.code] = s;
+      });
+
+      const basePortfolio = DS.samplePortfolio12.map(function (item) {
+        const st = stockMap[item.code];
+        return {
+          code: item.code,
+          name: item.name,
+          sector: item.sector,
+          group: item.group,
+          weightPct: Number(item.weightPct),
+          ret2024: Number(item.ret2024),
+          prevYearClose: st ? st.prevYearClose : null,
+          closeSeries: st ? st.closeSeries : [],
+          navSeries: st ? st.navSeries : [],
+          retPrevYear: st ? st.retPrevYear : Number(item.ret2024),
+          retPre924: st ? st.retPre924 : 0,
+          retPost924: st ? st.retPost924 : 0,
+          maxDrawdown: st ? st.maxDrawdown : 0,
+          annVol: st ? st.annVol : 0,
+        };
+      });
+
+      const totalWeight = basePortfolio.reduce(function (acc, d) {
+        return acc + d.weightPct;
+      }, 0);
+
+      // 5 个行业大类按总权重降序固定顺序，保证全页配色稳定一致（格式塔相似性 R12 / R15）
+      const groupOrder = (function () {
+        const map = {};
+        basePortfolio.forEach(function (d) {
+          map[d.group] = (map[d.group] || 0) + d.weightPct;
+        });
+        return Object.keys(map).sort(function (a, b) {
+          return map[b] - map[a];
+        });
+      })();
+
+      // 预计算示例组合 242 日加权合成净值（基期 2024-01-02 = 100）
+      const portfolioNavSeries = dates.map(function (_, i) {
+        let sum = 0;
+        basePortfolio.forEach(function (d) {
+          sum += (d.weightPct / totalWeight) * (d.navSeries[i] || 100);
+        });
+        return Number(sum.toFixed(2));
+      });
+
+      // 交互状态机
+      const state = {
+        sortBy: "weight", // 'weight' | 'contrib' | 'ret'
+        periodMode: "full", // 'full' | 'pre924' | 'post924' | 'custom'
+        startIdx: 0,
+        endIdx: totalDays - 1,
+        selectedGroup: null, // null | groupName
+        selectedCode: basePortfolio[0].code, // 默认权重最大标的：比亚迪
+        sectorMetric: "weight", // 'weight' | 'contrib'
+        syncingZoom: false,
+      };
+
+      // 初始化 4 个 ECharts 实例
+      const chart1 = echarts.init(document.getElementById("chart1"));
+      const chart2 = echarts.init(document.getElementById("chart2"));
+      const chart3 = echarts.init(document.getElementById("chart3"));
+      const chart4 = echarts.init(document.getElementById("chart4"));
+      VisKit.bindAutoResize([chart1, chart2, chart3, chart4]);
+
+      function getGroupColorMap(pal) {
+        const map = {};
+        groupOrder.forEach(function (g, idx) {
+          map[g] = pal.categorical[idx % pal.categorical.length];
+        });
+        return map;
+      }
+
+      function fmtPP(v) {
+        if (v === null || v === undefined || Number.isNaN(v)) return "--";
+        const arrow = v > 0 ? "▲ " : v < 0 ? "▼ " : "— ";
+        return arrow + (v > 0 ? "+" : "") + Number(v).toFixed(2) + " pp";
+      }
+
+      function calcSeriesReturn(closeSeries, prevYearClose, startIdx, endIdx) {
+        if (!closeSeries || !closeSeries.length) return 0;
+        const endVal = closeSeries[endIdx];
+        const baseVal = startIdx === 0 && prevYearClose ? prevYearClose : closeSeries[Math.max(0, startIdx - 1)];
+        if (!baseVal) return 0;
+        return Number((((endVal - baseVal) / baseVal) * 100).toFixed(2));
+      }
+
+      function getPeriodMeta() {
+        if (state.periodMode === "full") {
+          return {
+            label: "2024 全年（较 2023-12-29，共 " + totalDays + " 个交易日）",
+            shortLabel: "2024 全年",
+            startIdx: 0,
+            endIdx: totalDays - 1,
+          };
+        }
+        if (state.periodMode === "pre924") {
+          return {
+            label: "9·24 政策前（2024-01-02 至 2024-09-23，较 2023-12-29，" + (idx923 + 1) + " 个交易日）",
+            shortLabel: "9·24 政策前",
+            startIdx: 0,
+            endIdx: idx923,
+          };
+        }
+        if (state.periodMode === "post924") {
+          return {
+            label: "9·24 政策后（2024-09-24 至 2024-12-31，较 09-23 收盘，" + (totalDays - idx924) + " 个交易日）",
+            shortLabel: "9·24 政策后",
+            startIdx: idx924,
+            endIdx: totalDays - 1,
+          };
+        }
+        const daysCount = state.endIdx - state.startIdx + 1;
+        return {
+          label:
+            "自定义区间（" +
+            dates[state.startIdx] +
+            " 至 " +
+            dates[state.endIdx] +
+            "，共 " +
+            daysCount +
+            " 个交易日）",
+          shortLabel: dates[state.startIdx].slice(5) + "~" + dates[state.endIdx].slice(5),
+          startIdx: state.startIdx,
+          endIdx: state.endIdx,
+        };
+      }
+
+      // 动态计算全部 12 只持仓在当前阶段/刷选区间的真实涨跌幅与收益贡献
+      function computeMetrics() {
+        const pm = getPeriodMeta();
+        const items = basePortfolio.map(function (d) {
+          let ret = d.retPrevYear;
+          if (state.periodMode === "pre924") {
+            ret = d.retPre924;
+          } else if (state.periodMode === "post924") {
+            ret = d.retPost924;
+          } else if (state.periodMode === "custom") {
+            ret = calcSeriesReturn(d.closeSeries, d.prevYearClose, pm.startIdx, pm.endIdx);
+          }
+          const contrib = Number(((d.weightPct * ret) / 100).toFixed(2));
+          return Object.assign({}, d, { periodRet: ret, contrib: contrib });
+        });
+
+        let hs300Ret = hs300.retPrevYear;
+        if (state.periodMode === "pre924") {
+          hs300Ret = hs300.retPre924;
+        } else if (state.periodMode === "post924") {
+          hs300Ret = hs300.retPost924;
+        } else if (state.periodMode === "custom") {
+          hs300Ret = calcSeriesReturn(hs300.closeSeries, hs300.prevYearClose, pm.startIdx, pm.endIdx);
+        }
+
+        // 排序（视图 1 与视图 2 严格共享同一纵轴顺序，方便左右水平对应）
+        const sorted = items.slice().sort(function (a, b) {
+          if (state.sortBy === "contrib") return b.contrib - a.contrib;
+          if (state.sortBy === "ret") return b.periodRet - a.periodRet;
+          return b.weightPct - a.weightPct;
+        });
+
+        // 聚合 5 大行业大类
+        const groupMap = {};
+        items.forEach(function (d) {
+          if (!groupMap[d.group]) {
+            groupMap[d.group] = { group: d.group, weightPct: 0, contrib: 0, count: 0, names: [] };
+          }
+          groupMap[d.group].weightPct += d.weightPct;
+          groupMap[d.group].contrib += d.contrib;
+          groupMap[d.group].count += 1;
+          groupMap[d.group].names.push(d.name);
+        });
+        const groups = Object.keys(groupMap).map(function (k) {
+          const g = groupMap[k];
+          g.weightPct = Number(g.weightPct.toFixed(1));
+          g.contrib = Number(g.contrib.toFixed(2));
+          return g;
+        });
+
+        // 行业按当前视图 3 指标降序
+        groups.sort(function (a, b) {
+          if (state.sectorMetric === "contrib") return b.contrib - a.contrib;
+          return b.weightPct - a.weightPct;
+        });
+
+        const activeItems = state.selectedGroup
+          ? items.filter(function (d) { return d.group === state.selectedGroup; })
+          : items;
+
+        const portTotalContrib = Number(
+          items.reduce(function (acc, d) { return acc + d.contrib; }, 0).toFixed(2)
+        );
+        const activeWeight = Number(
+          activeItems.reduce(function (acc, d) { return acc + d.weightPct; }, 0).toFixed(1)
+        );
+        const activeContrib = Number(
+          activeItems.reduce(function (acc, d) { return acc + d.contrib; }, 0).toFixed(2)
+        );
+
+        const byWeightDesc = items.slice().sort(function (a, b) { return b.weightPct - a.weightPct; });
+        const cr3 = Number((byWeightDesc[0].weightPct + byWeightDesc[1].weightPct + byWeightDesc[2].weightPct).toFixed(1));
+
+        const byContribDesc = activeItems.slice().sort(function (a, b) { return b.contrib - a.contrib; });
+        const bestStock = byContribDesc[0];
+        const worstStock = byContribDesc[byContribDesc.length - 1];
+        const focusStock =
+          items.find(function (d) { return d.code === state.selectedCode; }) || items[0];
+
+        return {
+          pm: pm,
+          items: items,
+          sorted: sorted,
+          groups: groups,
+          activeItems: activeItems,
+          activeWeight: activeWeight,
+          activeContrib: activeContrib,
+          portTotalContrib: portTotalContrib,
+          hs300Ret: hs300Ret,
+          excessVsHs300: Number((portTotalContrib - hs300Ret).toFixed(2)),
+          cr3: cr3,
+          top3Names: byWeightDesc.slice(0, 3).map(function (d) { return d.name; }).join(" / "),
+          bestStock: bestStock,
+          worstStock: worstStock,
+          focusStock: focusStock,
+        };
+      }
+
+      // 渲染行业快捷图例筛选条
+      function renderGroupLegend(pal) {
+        const gColors = getGroupColorMap(pal);
+        const wrap = document.getElementById("groupLegendBar");
+        wrap.innerHTML =
+          '<span style="font-weight:600;color:var(--text);">行业图例/筛选：</span>' +
+          groupOrder
+            .map(function (g) {
+              const activeCls = state.selectedGroup === g ? " active" : "";
+              return (
+                '<button type="button" class="legend-chip' +
+                activeCls +
+                '" data-group-chip="' +
+                g +
+                '">' +
+                '<span class="legend-dot" style="background:' +
+                gColors[g] +
+                '"></span>' +
+                g +
+                "</button>"
+              );
+            })
+            .join("");
+
+        wrap.querySelectorAll("[data-group-chip]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const g = btn.getAttribute("data-group-chip");
+            state.selectedGroup = state.selectedGroup === g ? null : g;
+            ensureFocusInGroup();
+            renderAll();
+          });
+        });
+      }
+
+      function ensureFocusInGroup() {
+        if (!state.selectedGroup) return;
+        const curr = basePortfolio.find(function (d) { return d.code === state.selectedCode; });
+        if (!curr || curr.group !== state.selectedGroup) {
+          const firstInGroup = basePortfolio.find(function (d) { return d.group === state.selectedGroup; });
+          if (firstInGroup) state.selectedCode = firstInGroup.code;
+        }
+      }
+
+      // 渲染状态栏与 4 张 KPI 卡
+      function renderHeaderMetrics(m) {
+        document.getElementById("statusRange").textContent = m.pm.label;
+        document.getElementById("statusGroup").textContent = state.selectedGroup
+          ? "已聚焦：" + state.selectedGroup + "（" + m.activeItems.length + " 只，占总仓位 " + m.activeWeight.toFixed(1) + "%）"
+          : "全部 5 大行业（12 只持仓，权重合计 " + totalWeight.toFixed(1) + "%）";
+        document.getElementById("statusStock").textContent =
+          m.focusStock.name +
+          "（" +
+          m.focusStock.code +
+          "｜权重 " +
+          m.focusStock.weightPct.toFixed(1) +
+          "%｜" +
+          m.pm.shortLabel +
+          " " +
+          VisKit.fmtArrowPct(m.focusStock.periodRet) +
+          "）";
+
+        const kpiEl = document.getElementById("kpiGrid");
+        const kpi2Title = state.selectedGroup ? "当前筛选行业仓位占比" : "前 3 大持仓集中度（CR3）";
+        const kpi2Value = state.selectedGroup ? m.activeWeight.toFixed(1) + "%" : m.cr3.toFixed(1) + "%";
+        const kpi2Sub = state.selectedGroup
+          ? state.selectedGroup + " 共 " + m.activeItems.length + " 只，区间贡献 " + fmtPP(m.activeContrib)
+          : m.top3Names + "（前 5 只合计 58.8%）";
+
+        const negCount = m.activeItems.filter(function (d) { return d.contrib < 0; }).length;
+        const worstLabel = m.worstStock.contrib < 0 ? "当前区间最大负贡献拖累" : "当前区间贡献最弱标的";
+
+        kpiEl.innerHTML =
+          '<article class="kpi-card">' +
+          '  <div class="kpi-label">12 股示例组合静态收益（' + m.pm.shortLabel + "）</div>" +
+          '  <div class="kpi-value ' + VisKit.clsBySign(m.portTotalContrib) + '">' + VisKit.fmtArrowPct(m.portTotalContrib) + "</div>" +
+          '  <div class="kpi-sub">同期沪深 300 <span class="mono ' + VisKit.clsBySign(m.hs300Ret) + '">' + VisKit.fmtArrowPct(m.hs300Ret) +
+          '</span> ｜ 相对超额 <span class="mono ' + VisKit.clsBySign(m.excessVsHs300) + '">' + fmtPP(m.excessVsHs300) + "</span></div>" +
+          "</article>" +
+          '<article class="kpi-card">' +
+          '  <div class="kpi-label">' + kpi2Title + "</div>" +
+          '  <div class="kpi-value">' + kpi2Value + "</div>" +
+          '  <div class="kpi-sub">' + kpi2Sub + "</div>" +
+          "</article>" +
+          '<article class="kpi-card">' +
+          '  <div class="kpi-label">最大正贡献标的（' + m.pm.shortLabel + "）</div>" +
+          '  <div class="kpi-value ' + VisKit.clsBySign(m.bestStock.contrib) + '">' + m.bestStock.name + " " + fmtPP(m.bestStock.contrib) + "</div>" +
+          '  <div class="kpi-sub">权重 ' + m.bestStock.weightPct.toFixed(1) + "% × 区间涨跌 " + VisKit.fmtArrowPct(m.bestStock.periodRet) + "</div>" +
+          "</article>" +
+          '<article class="kpi-card">' +
+          '  <div class="kpi-label">' + worstLabel + "</div>" +
+          '  <div class="kpi-value ' + VisKit.clsBySign(m.worstStock.contrib) + '">' + m.worstStock.name + " " + fmtPP(m.worstStock.contrib) + "</div>" +
+          '  <div class="kpi-sub">权重 ' + m.worstStock.weightPct.toFixed(1) + "% × 区间涨跌 " + VisKit.fmtArrowPct(m.worstStock.periodRet) + "（负贡献共 " + negCount + " 只）</div>" +
+          "</article>";
+      }
+
+      // 视图 1：12 只示例持仓权重降序水平条形图（零基线 0%）
+      function renderChart1(m, pal, ax) {
+        const gColors = getGroupColorMap(pal);
+        const rows = m.sorted.slice().reverse(); // ECharts 水平条形图自下而上绘制，反转后最大项在最顶部
+
+        const option1 = {
+          animationDuration: 320,
+          grid: { left: 86, right: 122, top: 14, bottom: 38 },
+          tooltip: {
+            trigger: "axis",
+            axisPointer: { type: "shadow" },
+            backgroundColor: ax.tooltipBg,
+            borderColor: ax.tooltipBorder,
+            textStyle: { color: ax.tooltipText, fontSize: 12.5 },
+            formatter: function (params) {
+              const p = params[0];
+              const d = rows[p.dataIndex];
+              const rank = m.sorted.length - p.dataIndex;
+              return (
+                '<div style="font-weight:700;margin-bottom:4px;">' + d.name + "（" + d.code + "）</div>" +
+                "<div>当前排序：第 <strong>" + rank + "</strong> / 12 名</div>" +
+                "<div>行业大类 / 行业：" + d.group + " / " + d.sector + "</div>" +
+                "<div>示例持仓权重：<strong>" + d.weightPct.toFixed(1) + "%</strong></div>" +
+                "<div>" + m.pm.shortLabel + " 真实涨跌幅：<strong>" + VisKit.fmtArrowPct(d.periodRet) + "</strong></div>" +
+                "<div>静态收益贡献：<strong>" + fmtPP(d.contrib) + "</strong></div>" +
+                '<div style="margin-top:4px;color:#64748b;font-size:11.5px;">点击条形可在视图 4 叠加该股 2024 走势</div>'
+              );
+            },
+          },
+          xAxis: {
+            type: "value",
+            min: 0,
+            name: "持仓权重 (%)",
+            nameLocation: "middle",
+            nameGap: 24,
+            nameTextStyle: { color: ax.subTextColor, fontSize: 11.5 },
+            axisLabel: { color: ax.textColor, formatter: "{value}%" },
+            splitLine: { lineStyle: { color: ax.splitLineColor } },
+          },
+          yAxis: {
+            type: "category",
+            data: rows.map(function (d) { return d.name; }),
+            axisTick: { show: false },
+            axisLine: { lineStyle: { color: ax.lineColor } },
+            axisLabel: {
+              color: function (val) {
+                const item = rows.find(function (r) { return r.name === val; });
+                if (item && item.code === state.selectedCode) return "#0f172a";
+                if (state.selectedGroup && item && item.group !== state.selectedGroup) return "#94a3b8";
+                return ax.textColor;
+              },
+              fontWeight: function (val) {
+                const item = rows.find(function (r) { return r.name === val; });
+                return item && item.code === state.selectedCode ? "bold" : "normal";
+              },
+            },
+          },
+          series: [
+            {
+              name: "示例持仓权重",
+              type: "bar",
+              barMaxWidth: 20,
+              data: rows.map(function (d) {
+                const isSelected = d.code === state.selectedCode;
+                const dimmed = state.selectedGroup && d.group !== state.selectedGroup;
+                return {
+                  value: d.weightPct,
+                  code: d.code,
+                  itemStyle: {
+                    color: gColors[d.group],
+                    opacity: dimmed ? 0.24 : 0.92,
+                    borderRadius: [0, 4, 4, 0],
+                    borderColor: isSelected ? "#0f172a" : "transparent",
+                    borderWidth: isSelected ? 2 : 0,
+                  },
+                };
+              }),
+              label: {
+                show: true,
+                position: "right",
+                distance: 6,
+                fontSize: 11.5,
+                formatter: function (p) {
+                  const d = rows[p.dataIndex];
+                  const mark = d.code === state.selectedCode ? "★ " : "";
+                  return mark + d.weightPct.toFixed(1) + "%（" + VisKit.fmtArrowPct(d.periodRet, 1) + "）";
+                },
+                color: ax.textColor,
+              },
+            },
+          ],
+        };
+        chart1.setOption(option1, true);
+
+        // 渲染视图 1 纯文本替代摘要（R27）
+        const byW = m.items.slice().sort(function (a, b) { return b.weightPct - a.weightPct; });
+        VisKit.renderAltSummary("#alt1", "12 只示例持仓权重排序（替代 3D 饼图）", [
+          "12 只示例持仓权重合计 100.0%：权重最高为" + byW[0].name + "（" + byW[0].weightPct.toFixed(1) + "%）、" + byW[1].name + "（" + byW[1].weightPct.toFixed(1) + "%）与" + byW[2].name + "（" + byW[2].weightPct.toFixed(1) + "%），前三名集中度 CR3 = " + m.cr3.toFixed(1) + "%。",
+          "权重最低为" + byW[11].name + "（" + byW[11].weightPct.toFixed(1) + "%）与" + byW[10].name + "（" + byW[10].weightPct.toFixed(1) + "%）；中段 4 只标的（中芯国际 8.6%、长江电力 7.8%、立讯精密 6.9%、美的集团 6.2%）相邻差值仅 0.7–0.9 个百分点，零基线水平条形图可无失真区分其排序。",
+          "当前排序口径：" + (state.sortBy === "weight" ? "按权重降序" : state.sortBy === "contrib" ? "按收益贡献降序" : "按区间涨跌幅降序") + "；横轴严格从 0% 起步（R17）。",
+        ]);
+      }
+
+      // 视图 2：单股静态收益贡献正负零基线水平条形图
+      function renderChart2(m, pal, ax) {
+        const rows = m.sorted.slice().reverse();
+        const maxAbs = Math.max(
+          2,
+          Math.max.apply(
+            null,
+            rows.map(function (d) { return Math.abs(d.contrib); })
+          )
+        );
+        const padBound = Number((maxAbs * 1.32).toFixed(1));
+
+        const option2 = {
+          animationDuration: 320,
+          grid: { left: 76, right: 68, top: 14, bottom: 38 },
+          tooltip: {
+            trigger: "axis",
+            axisPointer: { type: "shadow" },
+            backgroundColor: ax.tooltipBg,
+            borderColor: ax.tooltipBorder,
+            textStyle: { color: ax.tooltipText, fontSize: 12.5 },
+            formatter: function (params) {
+              const p = params[0];
+              const d = rows[p.dataIndex];
+              return (
+                '<div style="font-weight:700;margin-bottom:4px;">' + d.name + " · 收益贡献归因</div>" +
+                "<div>统计区间：" + m.pm.shortLabel + "</div>" +
+                "<div>计算式：" + d.weightPct.toFixed(1) + "%（权重）× " + VisKit.fmtArrowPct(d.periodRet) + "</div>" +
+                "<div>静态收益贡献：<strong>" + fmtPP(d.contrib) + "</strong></div>" +
+                "<div>占组合总收益参考：" + m.portTotalContrib.toFixed(2) + "%（合计）</div>"
+              );
+            },
+          },
+          xAxis: {
+            type: "value",
+            min: -Math.max(2.5, Number((Math.max(0, -Math.min.apply(null, rows.map(function (d) { return d.contrib; }))) * 1.45).toFixed(1))),
+            max: padBound,
+            name: "收益贡献 (百分点 pp)",
+            nameLocation: "middle",
+            nameGap: 24,
+            nameTextStyle: { color: ax.subTextColor, fontSize: 11.5 },
+            axisLabel: {
+              color: ax.textColor,
+              formatter: function (v) { return (v > 0 ? "+" : "") + v; },
+            },
+            splitLine: { lineStyle: { color: ax.splitLineColor } },
+          },
+          yAxis: {
+            type: "category",
+            data: rows.map(function (d) { return d.name; }),
+            axisTick: { show: false },
+            axisLine: { lineStyle: { color: ax.lineColor } },
+            axisLabel: {
+              color: function (val) {
+                const item = rows.find(function (r) { return r.name === val; });
+                if (item && item.code === state.selectedCode) return "#0f172a";
+                if (state.selectedGroup && item && item.group !== state.selectedGroup) return "#94a3b8";
+                return ax.textColor;
+              },
+              fontWeight: function (val) {
+                const item = rows.find(function (r) { return r.name === val; });
+                return item && item.code === state.selectedCode ? "bold" : "normal";
+              },
+            },
+          },
+          series: [
+            {
+              name: "静态收益贡献",
+              type: "bar",
+              barMaxWidth: 20,
+              data: rows.map(function (d) {
+                const isSelected = d.code === state.selectedCode;
+                const dimmed = state.selectedGroup && d.group !== state.selectedGroup;
+                const color = d.contrib >= 0 ? pal.up : pal.down;
+                return {
+                  value: d.contrib,
+                  code: d.code,
+                  itemStyle: {
+                    color: color,
+                    opacity: dimmed ? 0.22 : 0.92,
+                    borderRadius: d.contrib >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4],
+                    borderColor: isSelected ? "#0f172a" : "transparent",
+                    borderWidth: isSelected ? 2 : 0,
+                  },
+                  label: {
+                    show: true,
+                    position: d.contrib >= 0 ? "right" : "left",
+                    distance: 5,
+                    fontSize: 11.5,
+                    color: dimmed ? "#94a3b8" : color,
+                    formatter: function () {
+                      return (d.contrib > 0 ? "▲ +" : d.contrib < 0 ? "▼ " : "") + d.contrib.toFixed(2);
+                    },
+                  },
+                };
+              }),
+              markLine: {
+                symbol: "none",
+                silent: true,
+                lineStyle: { color: "#475569", width: 1.5, type: "solid" },
+                label: { show: false },
+                data: [{ xAxis: 0 }],
+              },
+            },
+          ],
+        };
+        chart2.setOption(option2, true);
+
+        const posList = m.items.filter(function (d) { return d.contrib > 0; }).sort(function (a, b) { return b.contrib - a.contrib; });
+        const negList = m.items.filter(function (d) { return d.contrib < 0; }).sort(function (a, b) { return a.contrib - b.contrib; });
+        VisKit.renderAltSummary("#alt2", "单股静态收益贡献（" + m.pm.shortLabel + "）", [
+          "在" + m.pm.shortLabel + "区间内，12 只持仓静态总收益为 " + VisKit.fmtArrowPct(m.portTotalContrib) + "（正贡献 " + posList.length + " 只，负贡献 " + negList.length + " 只）。",
+          posList.length
+            ? "前三大正贡献来源：" + posList.slice(0, 3).map(function (d) { return d.name + " " + fmtPP(d.contrib); }).join("、") + "。"
+            : "该区间内无正贡献标的。",
+          negList.length
+            ? "主要负贡献拖累项：" + negList.slice(0, 3).map(function (d) { return d.name + " " + fmtPP(d.contrib); }).join("、") + "。"
+            : "该区间内所有 12 只持仓均为正贡献。",
+        ]);
+      }
+
+      // 视图 3：5 大行业大类权重集中度与行业收益贡献对比
+      function renderChart3(m, pal, ax) {
+        const gColors = getGroupColorMap(pal);
+        const rows = m.groups.slice().reverse();
+        const isWeight = state.sectorMetric === "weight";
+
+        const option3 = {
+          animationDuration: 320,
+          grid: { left: 96, right: 132, top: 16, bottom: 40 },
+          tooltip: {
+            trigger: "axis",
+            axisPointer: { type: "shadow" },
+            backgroundColor: ax.tooltipBg,
+            borderColor: ax.tooltipBorder,
+            textStyle: { color: ax.tooltipText, fontSize: 12.5 },
+            formatter: function (params) {
+              const p = params[0];
+              const g = rows[p.dataIndex];
+              return (
+                '<div style="font-weight:700;margin-bottom:4px;">' + g.group + "（" + g.count + " 只标的）</div>" +
+                "<div>成分股：" + g.names.join("、") + "</div>" +
+                "<div>行业合计权重：<strong>" + g.weightPct.toFixed(1) + "%</strong></div>" +
+                "<div>" + m.pm.shortLabel + " 行业贡献：<strong>" + fmtPP(g.contrib) + "</strong></div>" +
+                '<div style="margin-top:4px;color:#64748b;font-size:11.5px;">点击柱条可筛选/取消聚焦该行业成分股</div>'
+              );
+            },
+          },
+          xAxis: isWeight
+            ? {
+                type: "value",
+                min: 0,
+                name: "行业合计仓位权重 (%)",
+                nameLocation: "middle",
+                nameGap: 24,
+                nameTextStyle: { color: ax.subTextColor, fontSize: 11.5 },
+                axisLabel: { color: ax.textColor, formatter: "{value}%" },
+                splitLine: { lineStyle: { color: ax.splitLineColor } },
+              }
+            : {
+                type: "value",
+                name: "行业收益贡献 (百分点 pp)",
+                nameLocation: "middle",
+                nameGap: 24,
+                nameTextStyle: { color: ax.subTextColor, fontSize: 11.5 },
+                axisLabel: {
+                  color: ax.textColor,
+                  formatter: function (v) { return (v > 0 ? "+" : "") + v; },
+                },
+                splitLine: { lineStyle: { color: ax.splitLineColor } },
+              },
+          yAxis: {
+            type: "category",
+            data: rows.map(function (g) { return g.group; }),
+            axisTick: { show: false },
+            axisLine: { lineStyle: { color: ax.lineColor } },
+            axisLabel: {
+              color: function (val) {
+                return state.selectedGroup && val !== state.selectedGroup ? "#94a3b8" : ax.textColor;
+              },
+              fontWeight: function (val) {
+                return state.selectedGroup === val ? "bold" : "normal";
+              },
+            },
+          },
+          series: [
+            {
+              name: isWeight ? "行业仓位权重" : "行业收益贡献",
+              type: "bar",
+              barMaxWidth: 28,
+              data: rows.map(function (g) {
+                const isSelected = state.selectedGroup === g.group;
+                const dimmed = state.selectedGroup && !isSelected;
+                const val = isWeight ? g.weightPct : g.contrib;
+                const fill = isWeight ? gColors[g.group] : g.contrib >= 0 ? pal.up : pal.down;
+                return {
+                  value: val,
+                  group: g.group,
+                  itemStyle: {
+                    color: fill,
+                    opacity: dimmed ? 0.26 : 0.92,
+                    borderRadius: val >= 0 ? [0, 5, 5, 0] : [5, 0, 0, 5],
+                    borderColor: isSelected ? "#0f172a" : "transparent",
+                    borderWidth: isSelected ? 2 : 0,
+                  },
+                  label: {
+                    show: true,
+                    position: val >= 0 ? "right" : "left",
+                    distance: 6,
+                    fontSize: 11.5,
+                    color: dimmed ? "#94a3b8" : ax.textColor,
+                    formatter: function () {
+                      if (isWeight) {
+                        return g.weightPct.toFixed(1) + "%（" + g.count + "只｜" + fmtPP(g.contrib) + "）";
+                      }
+                      return fmtPP(g.contrib) + "（仓位 " + g.weightPct.toFixed(1) + "%）";
+                    },
+                  },
+                };
+              }),
+              markLine: isWeight
+                ? undefined
+                : {
+                    symbol: "none",
+                    silent: true,
+                    lineStyle: { color: "#475569", width: 1.5, type: "solid" },
+                    label: { show: false },
+                    data: [{ xAxis: 0 }],
+                  },
+            },
+          ],
+        };
+        chart3.setOption(option3, true);
+
+        const gByW = m.groups.slice().sort(function (a, b) { return b.weightPct - a.weightPct; });
+        const top2W = (gByW[0].weightPct + gByW[1].weightPct).toFixed(1);
+        VisKit.renderAltSummary("#alt3", "5 大行业大类集中度与收益贡献", [
+          "前两大行业组为" + gByW[0].group + "（" + gByW[0].weightPct.toFixed(1) + "%，" + gByW[0].count + " 只）与" + gByW[1].group + "（" + gByW[1].weightPct.toFixed(1) + "%，" + gByW[1].count + " 只），合计占总仓位 " + top2W + "%。",
+          "其余 3 大行业：" + gByW.slice(2).map(function (g) { return g.group + " " + g.weightPct.toFixed(1) + "%（贡献 " + fmtPP(g.contrib) + "）"; }).join("；") + "。",
+          "视图横轴严守零基线（R17），并与视图 1 保持 5 色行业编码完全一致（R12/R15）。",
+        ]);
+      }
+
+      // 视图 4：示例组合 vs 焦点个股 vs 沪深 300 指数化走势（含 9·24 注释与 dataZoom 跨视图联动）
+      function renderChart4(m, pal, ax) {
+        const focus = m.focusStock;
+        const gColors = getGroupColorMap(pal);
+        const focusColor = gColors[focus.group] || pal.up;
+        const portColor = "#0f172a";
+        const benchColor = "#94a3b8";
+
+        document.getElementById("titleView4").textContent =
+          "视图 4：示例组合 vs " + focus.name + " vs 沪深 300（2024 指数化走势）";
+
+        const focusWinStartNav = focus.navSeries[m.pm.startIdx] || 100;
+        const focusWinEndNav = focus.navSeries[m.pm.endIdx] || 100;
+        const portWinStartNav = portfolioNavSeries[m.pm.startIdx] || 100;
+        const portWinEndNav = portfolioNavSeries[m.pm.endIdx] || 100;
+        const portNavChg = Number((((portWinEndNav - portWinStartNav) / portWinStartNav) * 100).toFixed(2));
+
+        document.getElementById("focusBanner").innerHTML =
+          "<div>焦点个股：<strong>" +
+          focus.name +
+          "（" +
+          focus.code +
+          " · " +
+          focus.group +
+          "）</strong> ｜ 示例权重 <strong class='mono'>" +
+          focus.weightPct.toFixed(1) +
+          "%</strong></div>" +
+          "<div>当前区间涨跌：<strong class='mono " +
+          VisKit.clsBySign(focus.periodRet) +
+          "'>" +
+          VisKit.fmtArrowPct(focus.periodRet) +
+          "</strong> ｜ 收益贡献 <strong class='mono " +
+          VisKit.clsBySign(focus.contrib) +
+          "'>" +
+          fmtPP(focus.contrib) +
+          "</strong> ｜ 2024 最大回撤 <strong class='mono text-down'>" +
+          focus.maxDrawdown.toFixed(2) +
+          "%</strong></div>";
+
+        const option4 = {
+          animationDuration: 280,
+          grid: { left: 56, right: 24, top: 40, bottom: 72 },
+          legend: {
+            top: 4,
+            left: 8,
+            textStyle: { color: ax.textColor, fontSize: 12 },
+            data: [focus.name + "（焦点个股）", "12 股示例组合（加权合成）", "沪深 300（大盘基准）"],
+          },
+          tooltip: {
+            trigger: "axis",
+            backgroundColor: ax.tooltipBg,
+            borderColor: ax.tooltipBorder,
+            textStyle: { color: ax.tooltipText, fontSize: 12 },
+            formatter: function (params) {
+              if (!params || !params.length) return "";
+              const idx = params[0].dataIndex;
+              const dt = dates[idx];
+              const pNav = portfolioNavSeries[idx];
+              const fNav = focus.navSeries[idx];
+              const fClose = focus.closeSeries[idx];
+              const hNav = hs300.navSeries[idx];
+              return (
+                '<div style="font-weight:700;margin-bottom:4px;">' + dt + "（2024-01-02 = 100）</div>" +
+                "<div>" + focus.name + "：<strong>" + fNav.toFixed(2) + "</strong>（前复权收盘 " + fClose.toFixed(2) + " 元）</div>" +
+                "<div>12 股示例组合：<strong>" + pNav.toFixed(2) + "</strong></div>" +
+                "<div>沪深 300 基准：<strong>" + hNav.toFixed(2) + "</strong></div>"
+              );
+            },
+          },
+          xAxis: {
+            type: "category",
+            data: dates,
+            boundaryGap: false,
+            axisLine: { lineStyle: { color: ax.lineColor } },
+            axisLabel: { color: ax.textColor, fontSize: 11 },
+          },
+          yAxis: {
+            type: "value",
+            scale: true,
+            name: "净值（2024-01-02=100，纵轴非零起点）",
+            nameTextStyle: { color: ax.subTextColor, fontSize: 11, padding: [0, 0, 0, 95] },
+            axisLabel: { color: ax.textColor, fontSize: 11 },
+            splitLine: { lineStyle: { color: ax.splitLineColor } },
+          },
+          dataZoom: [
+            {
+              type: "inside",
+              startValue: m.pm.startIdx,
+              endValue: m.pm.endIdx,
+            },
+            {
+              type: "slider",
+              height: 24,
+              bottom: 14,
+              startValue: m.pm.startIdx,
+              endValue: m.pm.endIdx,
+              borderColor: ax.lineColor,
+              textStyle: { color: ax.subTextColor },
+            },
+          ],
+          series: [
+            {
+              name: focus.name + "（焦点个股）",
+              type: "line",
+              showSymbol: false,
+              lineStyle: { width: 2.8, color: focusColor },
+              itemStyle: { color: focusColor },
+              data: focus.navSeries,
+              markLine: {
+                symbol: "none",
+                silent: true,
+                lineStyle: { color: pal.up, type: "dashed", width: 1.4 },
+                label: {
+                  formatter: "9·24 政策拐点",
+                  color: pal.up,
+                  fontSize: 11,
+                  position: "insideEndTop",
+                },
+                data: [{ xAxis: idx924 }],
+              },
+              markArea: {
+                silent: true,
+                itemStyle: { color: "rgba(245, 158, 11, 0.12)" },
+                data: [
+                  [
+                    { name: "9·24 窗口", xAxis: idx924 },
+                    { xAxis: idx930 },
+                  ],
+                ],
+              },
+            },
+            {
+              name: "12 股示例组合（加权合成）",
+              type: "line",
+              showSymbol: false,
+              lineStyle: { width: 2.3, color: portColor },
+              itemStyle: { color: portColor },
+              data: portfolioNavSeries,
+            },
+            {
+              name: "沪深 300（大盘基准）",
+              type: "line",
+              showSymbol: false,
+              lineStyle: { width: 1.6, type: "dashed", color: benchColor },
+              itemStyle: { color: benchColor },
+              data: hs300.navSeries,
+            },
+          ],
+        };
+
+        state.syncingZoom = true;
+        chart4.setOption(option4, true);
+        setTimeout(function () {
+          state.syncingZoom = false;
+        }, 40);
+
+        VisKit.renderAltSummary("#alt4", "示例组合、焦点个股与沪深 300 指数化走势", [
+          "本图以 2024-01-02 收盘 = 100 为统一基点（R10 统一基准，单 Y 轴避免双 Y 轴误导 R20，且明确标注纵轴非零起点 R17）。",
+          "当前区间（" + dates[m.pm.startIdx] + " 至 " + dates[m.pm.endIdx] + "）：" + focus.name + " 净值由 " + focusWinStartNav.toFixed(2) + " 变动至 " + focusWinEndNav.toFixed(2) + "（区间前复权涨跌幅 " + VisKit.fmtArrowPct(focus.periodRet) + "）；12 股示例组合合成净值由 " + portWinStartNav.toFixed(2) + " 变动至 " + portWinEndNav.toFixed(2) + "（净值区间变动 " + VisKit.fmtArrowPct(portNavChg) + "）。",
+          "图中标出了 2024-09-24 至 09-30 政策窗口注释层（R29）；拖动底部时间滑块将自动联动重算全页所有视图的区间贡献。",
+        ]);
+      }
+
+      function syncButtonStates() {
+        document.querySelectorAll("#sortControls .seg-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-sort") === state.sortBy);
+        });
+        document.querySelectorAll("#periodControls .seg-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-period") === state.periodMode);
+        });
+        document.querySelectorAll("#sectorMetricControls .seg-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-metric") === state.sectorMetric);
+        });
+      }
+
+      function renderAll() {
+        const pal = VisKit.getPalette();
+        const ax = VisKit.getAxisStyle();
+        const m = computeMetrics();
+        syncButtonStates();
+        renderGroupLegend(pal);
+        renderHeaderMetrics(m);
+        renderChart1(m, pal, ax);
+        renderChart2(m, pal, ax);
+        renderChart3(m, pal, ax);
+        renderChart4(m, pal, ax);
+      }
+
+      // 绑定控件交互（Reconfigure / Filter / Encode / Reset）
+      document.querySelectorAll("#sortControls .seg-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.sortBy = btn.getAttribute("data-sort");
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("#periodControls .seg-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const mode = btn.getAttribute("data-period");
+          state.periodMode = mode;
+          if (mode === "full") {
+            state.startIdx = 0;
+            state.endIdx = totalDays - 1;
+          } else if (mode === "pre924") {
+            state.startIdx = 0;
+            state.endIdx = idx923;
+          } else if (mode === "post924") {
+            state.startIdx = idx924;
+            state.endIdx = totalDays - 1;
+          }
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("#sectorMetricControls .seg-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.sectorMetric = btn.getAttribute("data-metric");
+          renderAll();
+        });
+      });
+
+      // 跨视图点击联动（Select / Filter / Connect，R26）
+      chart1.on("click", function (params) {
+        if (params && params.data && params.data.code) {
+          state.selectedCode = params.data.code;
+          renderAll();
+        }
+      });
+
+      chart2.on("click", function (params) {
+        if (params && params.data && params.data.code) {
+          state.selectedCode = params.data.code;
+          renderAll();
+        }
+      });
+
+      chart3.on("click", function (params) {
+        if (params && params.data && params.data.group) {
+          const g = params.data.group;
+          state.selectedGroup = state.selectedGroup === g ? null : g;
+          ensureFocusInGroup();
+          renderAll();
+        }
+      });
+
+      // 视图 4 时间轴刷选联动重算全页（Explore + Connect，R26）
+      let zoomTimer = null;
+      chart4.on("datazoom", function () {
+        if (state.syncingZoom) return;
+        clearTimeout(zoomTimer);
+        zoomTimer = setTimeout(function () {
+          const opt = chart4.getOption();
+          const dz = opt && opt.dataZoom && opt.dataZoom[0];
+          if (!dz) return;
+          let sIdx = typeof dz.startValue === "number" ? dz.startValue : Math.round(((dz.start || 0) / 100) * (totalDays - 1));
+          let eIdx = typeof dz.endValue === "number" ? dz.endValue : Math.round(((dz.end || 100) / 100) * (totalDays - 1));
+          sIdx = Math.max(0, Math.min(totalDays - 2, Math.round(sIdx)));
+          eIdx = Math.max(sIdx + 1, Math.min(totalDays - 1, Math.round(eIdx)));
+          if (sIdx === 0 && eIdx === totalDays - 1) {
+            state.periodMode = "full";
+          } else if (sIdx === 0 && eIdx === idx923) {
+            state.periodMode = "pre924";
+          } else if (sIdx === idx924 && eIdx === totalDays - 1) {
+            state.periodMode = "post924";
+          } else {
+            state.periodMode = "custom";
+          }
+          state.startIdx = sIdx;
+          state.endIdx = eIdx;
+          renderAll();
+        }, 120);
+      });
+
+      // 顶栏一键重置（R26 / R27）
+      document.getElementById("btnResetAll").addEventListener("click", function () {
+        state.sortBy = "weight";
+        state.periodMode = "full";
+        state.startIdx = 0;
+        state.endIdx = totalDays - 1;
+        state.selectedGroup = null;
+        state.selectedCode = basePortfolio[0].code;
+        state.sectorMetric = "weight";
+        renderAll();
+      });
+
+      // 顶栏红绿色盲安全色板一键切换（R14）
+      VisKit.initColorblindToggle("#btnColorblind", function () {
+        renderAll();
+      });
+
+      // 右侧设计理由卡侧栏（R30）
+      VisKit.initRationaleDrawer("#btnRationale", [
+        {
+          viewName: "12 只示例持仓权重精确排序",
+          chartType: "零基线水平排序条形图（替代原 3D 饼图请求）",
+          encoding: "示例持仓权重 weightPct → 共同零基线水平位置与长度；5 大行业组 group → 5 种离散定性色相；区间涨跌幅 → 右侧数字与 ▲/▼ 冗余标签；选中标的 → 深色边框预注意高亮。",
+          interaction: "支持按权重/贡献/涨跌幅切换排序（Reconfigure）；点击任意条形选中并联动视图 2 与视图 4（Select + Connect）；悬停查看精确排名与归因详情（Abstract/Elaborate）。",
+          rules: ["R05", "R06", "R09", "R11", "R12", "R13", "R15", "R17", "R24"],
+          theoryNote: "依据 Cleveland & McGill (1984) 与 Stevens (1957)，12 类持仓远超饼图 5 类上限，3D 体积与透视倾斜会严重扭曲近远扇区比例；共同零基线上的水平位置/长度具有最高感知精度，且 5 类行业定性色严格控制在 ≤7 色认知上限内。",
+          tradeoff: "相比矩形树图或饼图，条形图弱化了“全部 12 项拼成 100% 整体闭环”的直觉感；该部分由顶层 CR3 集中度卡与视图 3 的 5 大行业聚合占比补足。",
+        },
+        {
+          viewName: "单股静态收益贡献拆解（百分点 pp）",
+          chartType: "零基线正负发散水平条形图",
+          encoding: "单股静态收益贡献（weightPct × 区间涨跌幅 / 100）→ 以 0 pp 为中轴的正负水平长度；盈亏方向 → A 股红涨绿跌发散色（一键切换蓝橙色盲友好）+ ▲/▼ 方向符号双通道冗余。",
+          interaction: "一键切换 2024 全年 / 9·24 政策前 / 9·24 政策后阶段（Filter / Reconfigure）；响应视图 4 时间轴刷选实时重算（Connect）；与视图 1 保持同序水平对齐。",
+          rules: ["R06", "R12", "R13", "R14", "R17", "R21", "R24", "R26"],
+          theoryNote: "遵循 R17 零基线与 R14 色盲可访问性要求；通过 9·24 前后阶段拆解观察阶段差异（R21），避免全年整体正收益掩盖前三个季度多数个股承压的事实。",
+          tradeoff: "静态期初权重归因未模拟真实盘中加减仓与分红再投（因本地数据集不含个人交易流水，按 R23 绝不编造并在页脚明示口径边界）。",
+        },
+        {
+          viewName: "5 大行业大类集中度与行业贡献对比",
+          chartType: "零基线水平条形图（双指标单轴切换）",
+          encoding: "5 大行业大类 → Y 轴分类位置；行业合计权重（%）或行业收益贡献（pp）→ 单 X 轴零基线长度；配色与视图 1 保持 100% 行业定性色一致，文字标签同时补充另一维度读数。",
+          interaction: "支持“仓位权重 / 收益贡献”切换（Encode）；点击任意行业柱条触发全页行业聚焦，视图 1 与视图 2 非目标行业降级灰化（Filter + Connect）。",
+          rules: ["R05", "R06", "R12", "R15", "R17", "R20", "R24", "R26"],
+          theoryNote: "刻意采用单轴指标切换而非重叠双轴，彻底规避双 Y 轴尺度误导风险（R20）；跨视图统一行业配色落实格式塔相似性原则（R12）。",
+          tradeoff: "行业汇总视角隐藏了同行业内部个股的巨大分化（例如大消费内贵州茅台下跌而美的集团大涨），通过点击行业柱聚焦视图 1 与视图 2 的成分股细节进行弥补。",
+        },
+        {
+          viewName: "示例组合 vs 焦点个股 vs 沪深 300 指数化走势",
+          chartType: "单 Y 轴同基准指数化折线图（含政策区间注释层）",
+          encoding: "242 个交易日 → X 轴区间位置；2024-01-02 = 100 指数化净值 → 单 Y 轴垂直位置（显式注明非零起点）；焦点个股采用高饱和粗线、示例组合用深炭实线、沪深 300 用低饱和灰虚线拉开视觉层级。",
+          interaction: "底部时间轴 dataZoom 刷选缩放（Explore）同步重算全页 KPI 与视图 1–3 的区间涨跌及贡献（Connect）；悬停 Tooltip 显示当日净值与前复权收盘价（Abstract/Elaborate）。",
+          rules: ["R01", "R10", "R11", "R17", "R18", "R20", "R21", "R25", "R26", "R27", "R28", "R29"],
+          theoryNote: "按 R10 的比较基准规则，将不同价位个股与大盘统一至基期=100 对比相对变动；控制纵横比避免夸大波动（R18）；通过 9·24 注释层将市场拐点与数据坐标直接绑定（R29）。",
+          tradeoff: "为避免多曲线视觉过载（R11/R15），折线图同一时刻仅高亮 1 只焦点个股对照组合与大盘；切换其他持仓走势可通过点击视图 1 或视图 2 任意条形一键完成。",
+        },
+      ]);
+
+      // 页脚真实数据源、复权口径与示例持仓边界声明（R23）
+      VisKit.renderFooterMeta("#pageFooter", DS.meta);
+      const extraNote = document.createElement("div");
+      extraNote.style.marginTop = "6px";
+      extraNote.innerHTML =
+        "<strong>示例持仓与归因口径边界（R23 如实披露）：</strong>12 只持仓权重来自 <code>STOCK_DATASET.samplePortfolio12</code> 标注的示例组合（权重由数据构建脚本设定，不含个人实盘调仓记录）；2024 全年及 9·24 前后涨跌幅均直接读取自本地真实前复权日线数据，静态收益贡献按「期初示例权重 × 区间真实涨跌幅」计算，组合净值按 12 只标的 2024-01-02 = 100 真实净值加权合成。";
+      document.getElementById("pageFooter").appendChild(extraNote);
+
+      // 首次完整渲染
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

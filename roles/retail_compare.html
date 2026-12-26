@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>招商银行 vs 中国平安 — 2024 年收益与回撤直观对比（桌面版）</title>
+  <link rel="stylesheet" href="../assets/base-theme.css" />
+  <style>
+    .lead-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .lead-banner-main { max-width: 980px; }
+    .lead-banner-title {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .lead-banner-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .quick-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .quick-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .quick-label {
+      font-size: 12.5px;
+      color: var(--text-subtle);
+      font-weight: 600;
+    }
+    .stock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .dot-cmb {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #b45309;
+      display: inline-block;
+    }
+    .dot-pa {
+      width: 10px;
+      height: 10px;
+      transform: rotate(45deg);
+      background: #2563eb;
+      display: inline-block;
+    }
+    .dot-hs {
+      width: 12px;
+      height: 2px;
+      background: #64748b;
+      display: inline-block;
+    }
+    .compare-summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .compare-summary-table th,
+    .compare-summary-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .compare-summary-table th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .snapshot-note {
+      font-size: 12px;
+      color: var(--text-subtle);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title-wrap">
+      <span class="role-badge">普通股民 · 桌面双股买入前对比（2024 历史表现复盘）</span>
+      <h1>招商银行（600036.SH）与 中国平安（601318.SH）2024 年涨跌幅与回撤对比</h1>
+      <p class="subtitle">面向桌面浏览器的同起点收益、阶段最大回撤与月度节奏直观比较（以沪深 300 为大盘参照，前复权日收盘口径）</p>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="../index.html">← 返回门户</a>
+      <button class="btn" id="btnColorblind" type="button">色盲友好模式（橙涨/蓝跌）</button>
+      <button class="btn" id="btnResetAll" type="button">一键重置全年</button>
+      <button class="btn btn-primary" id="btnRationale" type="button">查看设计理由</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- 顶部核心结论导览（轻引导 + 留出自由探索入口，R28） -->
+    <section class="lead-banner" aria-label="核心对比结论">
+      <div class="lead-banner-main">
+        <h2 class="lead-banner-title" id="leadHeadline">正在从本地 2024 真实数据计算对比摘要…</h2>
+        <p class="lead-banner-desc" id="leadDetail"></p>
+      </div>
+      <div class="quick-group" aria-label="图例身份标识">
+        <span class="stock-pill"><span class="dot-cmb"></span>招商银行（圆点实线）</span>
+        <span class="stock-pill"><span class="dot-pa"></span>中国平安（菱形实线）</span>
+        <span class="stock-pill"><span class="dot-hs"></span>沪深 300 参照（灰色虚线）</span>
+      </div>
+    </section>
+
+    <!-- 快捷区间与基准切换栏（缩小执行鸿沟与评估鸿沟，R10 / R27） -->
+    <section class="quick-bar" aria-label="区间与基准快捷切换">
+      <div class="quick-group">
+        <span class="quick-label">快捷时间段：</span>
+        <button class="btn active" type="button" data-preset="full">2024 全年（242 日）</button>
+        <button class="btn" type="button" data-preset="h1">上半年（1—6 月）</button>
+        <button class="btn" type="button" data-preset="dd">年中回调期（5/17—9/23）</button>
+        <button class="btn" type="button" data-preset="post924">9·24 之后（9/24—年末）</button>
+      </div>
+      <div class="quick-group">
+        <label class="quick-label" for="selBaseMode">收益起算基准：</label>
+        <select class="ctrl-select" id="selBaseMode">
+          <option value="prev" selected>区间前一交易日收盘起算（全年按 2023-12-29，含首日涨跌）</option>
+          <option value="first">区间首日收盘起算（首日收盘记为 0.00%）</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- 动态筛选状态栏（R27 评估鸿沟反馈） -->
+    <section class="status-strip" id="statusStrip" aria-live="polite">
+      <div>当前区间：<strong id="statusRange">2024-01-02 至 2024-12-31（242 个交易日）</strong></div>
+      <div>起算基准日：<strong id="statusBase">2023-12-29 收盘价</strong></div>
+      <div>月度聚焦：<strong id="statusMonth">未限定单月（点击视图 3 柱条可聚焦单月）</strong></div>
+    </section>
+
+    <!-- 4 张直观指标对照卡（R25 先概览，不含夏普/标准差等量化术语） -->
+    <section class="kpi-grid" id="kpiGrid" aria-label="核心直观指标卡片"></section>
+
+    <!-- 三视图联动区（桌面宽屏布局：V1 顶部通栏主趋势，V2 与 V3 下方左右并排对照） -->
+    <section class="view-grid">
+      <!-- 视图 1：同起点累计涨跌幅对比 -->
+      <article class="vis-card col-12" data-view-card="V1">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title">视图 1（V1）：区间累计涨跌幅走势对比（%）</h2>
+            <p class="vis-card-sub" id="subV1">将不同股价折算为同一 0% 起点的累计涨跌幅；拖动底部时间滑块可同步更新下方回撤图与右侧统计</p>
+          </div>
+          <div class="vis-controls">
+            <label style="font-size:12.5px;color:var(--text-muted);cursor:pointer;">
+              <input type="checkbox" id="chkShowHs300" checked /> 显示沪深 300 参照线
+            </label>
+          </div>
+        </div>
+        <div id="chartV1" class="chart-box tall" role="img" aria-label="招商银行、中国平安与沪深300区间累计涨跌幅折线对比图"></div>
+        <div id="altV1"></div>
+      </article>
+
+      <!-- 视图 2：逐日水下回撤对比 -->
+      <article class="vis-card col-6" data-view-card="V2">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title">视图 2（V2）：区间持有水下回撤对比（抗跌与挨套深度）</h2>
+            <p class="vis-card-sub" id="subV2">0% 代表处于区间阶段最高点，向下负数代表从前高跌去的百分比（越靠近 0% 越抗跌）</p>
+          </div>
+        </div>
+        <div id="chartV2" class="chart-box" role="img" aria-label="招商银行与中国平安在所选区间内的逐日水下回撤对比图"></div>
+        <div id="altV2"></div>
+      </article>
+
+      <!-- 视图 3：12 个月逐月涨跌幅 / 单日涨跌天数分段对比 -->
+      <article class="vis-card col-6" data-view-card="V3">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title" id="titleV3">视图 3（V3）：2024 年 12 个月逐月涨跌幅对比（点击月份联动聚焦）</h2>
+            <p class="vis-card-sub" id="subV3">月涨跌固定以上月末收盘为基准（纵轴从 0% 起画），区间走势则按你所选的基准计算；点击任一月份可在 V1、V2 查看该月日线细节</p>
+          </div>
+          <div class="vis-controls">
+            <select class="ctrl-select" id="selV3Mode" aria-label="切换视图3统计维度">
+              <option value="monthly" selected>按 12 个月逐月涨跌幅（%）</option>
+              <option value="daybins">按当前区间单日涨跌天数（天）</option>
+            </select>
+          </div>
+        </div>
+        <div id="chartV3" class="chart-box" role="img" aria-label="招商银行与中国平安月度涨跌幅及单日涨跌分布并排柱状图"></div>
+        <div id="altV3"></div>
+      </article>
+
+      <!-- 直观明细对照表（补足折线弱化的绝对收盘价与抓取日快照说明，R23 / R30） -->
+      <article class="vis-card col-12">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title">关键数值对照简表（所选区间历史表现 vs 抓取日规模估值参考）</h2>
+            <p class="vis-card-sub">区分 2024 历史区间复算值与 2026-12-10 抓取日静态快照，便于核对原始收盘价与实际区间结果</p>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="compare-summary-table" id="detailTable">
+            <thead>
+              <tr>
+                <th>对比对象</th>
+                <th>起算基准收盘</th>
+                <th>区间末日收盘</th>
+                <th>区间累计涨跌幅</th>
+                <th>区间最大回撤（峰 → 谷）</th>
+                <th>区间涨 / 平 / 跌天数</th>
+                <th>区间日均成交额</th>
+                <th>抓取日快照参考（2026-12-10）</th>
+              </tr>
+            </thead>
+            <tbody id="detailTbody"></tbody>
+          </table>
+        </div>
+        <p class="snapshot-note">
+          区间指标随日期选择更新，个股按前复权收盘价计算，指数以点位表示。回撤从所选区间内的收盘高点计算，先比较原值确定峰谷日期，再保留两位小数。最后一列仅列两只股票在采集日的市值和估值，未提供指数快照。历史表现不代表未来收益。
+        </p>
+      </article>
+    </section>
+
+    <footer class="page-footer" id="pageFooter"></footer>
+  </main>
+
+  <script src="../libs/echarts.min.js"></script>
+  <script src="../data/dataset.js"></script>
+  <script src="../assets/common-utils.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const DS = window.STOCK_DATASET;
+      if (!DS || !DS.stocks || !DS.market) {
+        document.body.innerHTML = "<p style='padding:24px'>未加载到 ../data/dataset.js 离线真实数据集。</p>";
+        return;
+      }
+
+      const DATES = DS.dates; // 242 trading days in 2024
+      const MONTHS = DS.months;
+      const CMB = DS.stocks.find(function (s) { return s.code === "600036.SH"; });
+      const PA = DS.stocks.find(function (s) { return s.code === "601318.SH"; });
+      const HS = DS.market.indices.sh000300;
+
+      if (!CMB || !PA || !HS) {
+        document.body.innerHTML = "<p style='padding:24px'>数据集中缺少招商银行、中国平安或沪深300字段。</p>";
+        return;
+      }
+
+      // 标的固定身份色（与红绿/橙蓝涨跌语义分离，R07 / R12 / R15）
+      const SERIES_COLOR = {
+        cmb: "#B45309", // 琥珀棕（配圆点）
+        pa: "#2563EB",  // 靛青蓝（配菱形）
+        hs: "#64748B",  // 中性灰（虚线基准）
+      };
+
+      const state = {
+        startIdx: 0,
+        endIdx: DATES.length - 1,
+        baseMode: "prev", // 'prev' = 区间前一交易日收盘（startIdx=0 时为 2023-12-29）; 'first' = 区间首日收盘
+        showHs300: true,
+        v3Mode: "monthly", // 'monthly' | 'daybins'
+        selectedMonth: null, // '2024-MM' or null
+        activePreset: "full",
+      };
+
+      const chartV1 = echarts.init(document.getElementById("chartV1"));
+      const chartV2 = echarts.init(document.getElementById("chartV2"));
+      const chartV3 = echarts.init(document.getElementById("chartV3"));
+      let syncingZoom = false;
+
+      function getBaseInfo(asset, sIdx) {
+        if (state.baseMode === "prev") {
+          if (sIdx === 0) {
+            return { price: asset.prevYearClose, dateLabel: DS.meta.prevYearLastDay + "（上年末）" };
+          }
+          return { price: asset.closeSeries[sIdx - 1], dateLabel: DATES[sIdx - 1] + "（区间前一日）" };
+        }
+        return { price: asset.closeSeries[sIdx], dateLabel: DATES[sIdx] + "（区间首日）" };
+      }
+
+      function computeWindowStats(asset, sIdx, eIdx) {
+        const base = getBaseInfo(asset, sIdx);
+        const sliceDates = DATES.slice(sIdx, eIdx + 1);
+        const sliceCloses = asset.closeSeries.slice(sIdx, eIdx + 1);
+        const cumPct = sliceCloses.map(function (c) {
+          return Number(((c / base.price - 1) * 100).toFixed(2));
+        });
+
+        // 区间内水下回撤与最大回撤：统一按所选区间 [sIdx, eIdx] 内已出现的收盘高点计算（不引入区间前基准价，也不为全年单设例外）
+        let peak = sliceCloses[0];
+        let peakDate = sliceDates[0];
+
+        const ddSeries = [];
+        let maxDd = 0;
+        let maxDdPeakDate = peakDate;
+        let maxDdTroughDate = sliceDates[0];
+        let maxDdTroughIdx = 0;
+        let curUnderDays = 0;
+        let maxUnderDays = 0;
+
+        for (let i = 0; i < sliceCloses.length; i++) {
+          const c = sliceCloses[i];
+          if (c >= peak) {
+            peak = c;
+            peakDate = sliceDates[i];
+            curUnderDays = 0;
+          } else {
+            curUnderDays += 1;
+            if (curUnderDays > maxUnderDays) maxUnderDays = curUnderDays;
+          }
+          // 用未舍入的回撤确定峰谷日期，只在图上和显示值中保留两位。
+          const dd = (c / peak - 1) * 100;
+          ddSeries.push(Number(dd.toFixed(2)));
+          if (dd < maxDd) {
+            maxDd = dd;
+            maxDdPeakDate = peakDate;
+            maxDdTroughDate = sliceDates[i];
+            maxDdTroughIdx = i;
+          }
+        }
+
+        // 单日涨跌幅统计与五档天数分布（单列平盘 0.00%，且不受收益起算基准切换影响，始终等于所选交易日数）
+        let upDays = 0;
+        let downDays = 0;
+        let flatDays = 0;
+        const bins = [0, 0, 0, 0, 0]; // [<-2%, -2%~<0%, 0%(平盘), >0%~+2%, >+2%]
+        for (let j = sIdx; j <= eIdx; j++) {
+          const p = asset.dailyPctSeries[j];
+          if (p > 0) upDays++;
+          else if (p < 0) downDays++;
+          else flatDays++;
+
+          if (p < -2) bins[0]++;
+          else if (p < 0) bins[1]++;
+          else if (p === 0) bins[2]++;
+          else if (p <= 2) bins[3]++;
+          else bins[4]++;
+        }
+
+        let avgAmt = null;
+        if (asset.amountYiSeries && asset.amountYiSeries.length === DATES.length) {
+          const amtSlice = asset.amountYiSeries.slice(sIdx, eIdx + 1);
+          avgAmt = Number((amtSlice.reduce(function (a, b) { return a + b; }, 0) / amtSlice.length).toFixed(2));
+        }
+
+        const upMonths = MONTHS.filter(function (m) { return (asset.monthlyReturns[m] || 0) > 0; }).length;
+
+        return {
+          basePrice: base.price,
+          baseLabel: base.dateLabel,
+          endPrice: sliceCloses[sliceCloses.length - 1],
+          totalRet: cumPct[cumPct.length - 1],
+          cumPct: cumPct,
+          ddSeries: ddSeries,
+          maxDd: Number(maxDd.toFixed(2)),
+          maxDdPeakDate: maxDdPeakDate,
+          maxDdTroughDate: maxDdTroughDate,
+          maxDdTroughIdx: maxDdTroughIdx,
+          maxUnderDays: maxUnderDays,
+          upDays: upDays,
+          downDays: downDays,
+          flatDays: flatDays,
+          bins: bins,
+          avgAmt: avgAmt,
+          upMonths: upMonths,
+        };
+      }
+
+      function renderAll() {
+        const pal = VisKit.getPalette();
+        const ax = VisKit.getAxisStyle();
+        const sIdx = state.startIdx;
+        const eIdx = state.endIdx;
+        const dayCount = eIdx - sIdx + 1;
+        const sliceDates = DATES.slice(sIdx, eIdx + 1);
+
+        const stCmb = computeWindowStats(CMB, sIdx, eIdx);
+        const stPa = computeWindowStats(PA, sIdx, eIdx);
+        const stHs = computeWindowStats(HS, sIdx, eIdx);
+
+        // 更新状态条（R27）
+        document.getElementById("statusRange").textContent =
+          DATES[sIdx] + " 至 " + DATES[eIdx] + "（共 " + dayCount + " 个交易日）";
+        document.getElementById("statusBase").textContent = stCmb.baseLabel + " 收盘价";
+        document.getElementById("statusMonth").textContent = state.selectedMonth
+          ? "已聚焦 " + state.selectedMonth + "（再次点击该月或点右上角重置可恢复全年）"
+          : "未限定单月（点击视图 3 柱条可聚焦单月）";
+
+        // 更新顶部导语标题（累计涨跌与回撤相同时按当前显示精度判为持平，不硬分高下）
+        const diffRet = Number((stCmb.totalRet - stPa.totalRet).toFixed(2));
+        const diffDd = Number((stCmb.maxDd - stPa.maxDd).toFixed(2));
+        const retCompareText = diffRet === 0
+          ? "按当前显示精度持平"
+          : (diffRet > 0 ? "招商银行领先 " : "中国平安领先 ") + Math.abs(diffRet).toFixed(2) + " 个百分点";
+        document.getElementById("leadHeadline").textContent =
+          DATES[sIdx] + " 至 " + DATES[eIdx] + "：招商银行 " + VisKit.fmtArrowPct(stCmb.totalRet) +
+          " ｜ 中国平安 " + VisKit.fmtArrowPct(stPa.totalRet) +
+          "（" + retCompareText + "，同期沪深 300 " + VisKit.fmtArrowPct(stHs.totalRet) + "）";
+        const ddCompareLead = diffDd === 0
+          ? "两股阶段最大回撤按当前显示精度持平"
+          : (diffDd > 0 ? "招商银行阶段最大回撤更浅" : "中国平安阶段最大回撤更浅");
+        document.getElementById("leadDetail").textContent =
+          "在当前所选 " + dayCount + " 个交易日内：" + ddCompareLead + "（招商银行 " +
+          VisKit.fmtArrowPct(stCmb.maxDd) + "，最长 " + stCmb.maxUnderDays + " 个交易日未创新高；中国平安 " +
+          VisKit.fmtArrowPct(stPa.maxDd) + "，最长 " + stPa.maxUnderDays + " 个交易日未创新高）。2024 年全年，招商银行有 " +
+          stCmb.upMonths + " 个月收涨，中国平安有 " + stPa.upMonths + " 个月收涨。中国平安单月起伏更大（9 月单月 +34.53%、3 月 -5.94%），招商银行节奏相对平稳（9 月 +19.41%、11 月 -3.06%）。可拖动下方时间滑块或点击月份试算不同买入时段。";
+
+        // 更新 4 张直观 KPI 卡
+        const shallowName = diffDd === 0
+          ? "两股回撤按当前显示精度持平"
+          : (diffDd > 0 ? "招商银行回撤更浅" : "中国平安回撤更浅");
+        document.getElementById("kpiGrid").innerHTML = [
+          {
+            label: "区间累计涨跌幅（谁赚得多）",
+            valHtml:
+              '<span class="' + VisKit.clsBySign(stCmb.totalRet) + '">招行 ' + VisKit.fmtArrowPct(stCmb.totalRet) + "</span>" +
+              ' <span style="color:var(--border);font-weight:400;">|</span> ' +
+              '<span class="' + VisKit.clsBySign(stPa.totalRet) + '">平安 ' + VisKit.fmtArrowPct(stPa.totalRet) + "</span>",
+            sub: "同期沪深 300：" + VisKit.fmtArrowPct(stHs.totalRet) + "（基准：" + stCmb.baseLabel + "）",
+          },
+          {
+            label: "区间最大回撤（谁更抗跌）",
+            valHtml:
+              '<span class="text-down">招行 ' + VisKit.fmtArrowPct(stCmb.maxDd) + "</span>" +
+              ' <span style="color:var(--border);font-weight:400;">|</span> ' +
+              '<span class="text-down">平安 ' + VisKit.fmtArrowPct(stPa.maxDd) + "</span>",
+            sub: shallowName + " ｜ 最长未创新高：招行 " + stCmb.maxUnderDays + " 日 / 平安 " + stPa.maxUnderDays + " 日",
+          },
+          {
+            label: "2024 月度收涨胜率（12 个月）",
+            valHtml: "招行 " + stCmb.upMonths + "/12 月 <span style='color:var(--border);font-weight:400;'>|</span> 平安 " + stPa.upMonths + "/12 月",
+            sub: "所选 " + dayCount + " 日：招行 涨" + stCmb.upDays + "/平" + stCmb.flatDays + "/跌" + stCmb.downDays +
+              " ｜ 平安 涨" + stPa.upDays + "/平" + stPa.flatDays + "/跌" + stPa.downDays,
+          },
+          {
+            label: "区间日均成交额（交投活跃度）",
+            valHtml: "招行 " + stCmb.avgAmt.toFixed(1) + " 亿 <span style='color:var(--border);font-weight:400;'>|</span> 平安 " + stPa.avgAmt.toFixed(1) + " 亿",
+            sub: "前复权末日收盘：招行 " + stCmb.endPrice.toFixed(2) + " 元 / 平安 " + stPa.endPrice.toFixed(2) + " 元",
+          },
+        ]
+          .map(function (k) {
+            return (
+              '<div class="kpi-card">' +
+              '  <div class="kpi-label">' + k.label + "</div>" +
+              '  <div class="kpi-value" style="font-size:17.5px;">' + k.valHtml + "</div>" +
+              '  <div class="kpi-sub">' + k.sub + "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        // 更新底部对照表
+        function rowHtml(name, code, st, snapText, isIndex) {
+          const unit = isIndex ? " 点" : " 元";
+          return (
+            "<tr>" +
+            "  <td><strong>" + name + "</strong> <span style='color:var(--text-subtle);font-size:12px;'>(" + code + ")</span></td>" +
+            "  <td>" + st.basePrice.toFixed(2) + unit + "</td>" +
+            "  <td>" + st.endPrice.toFixed(2) + unit + "</td>" +
+            '  <td class="' + VisKit.clsBySign(st.totalRet) + '"><strong>' + VisKit.fmtArrowPct(st.totalRet) + "</strong></td>" +
+            '  <td class="text-down">' + VisKit.fmtArrowPct(st.maxDd) + " <span style='color:var(--text-subtle);font-size:12px;'>(" + st.maxDdPeakDate + " → " + st.maxDdTroughDate + ")</span></td>" +
+            "  <td>涨 " + st.upDays + " / 平 " + st.flatDays + " / 跌 " + st.downDays + " 天</td>" +
+            "  <td>" + (st.avgAmt !== null ? st.avgAmt.toFixed(2) + " 亿元" : "--") + "</td>" +
+            "  <td style='font-size:12px;color:var(--text-muted);'>" + snapText + "</td>" +
+            "</tr>"
+          );
+        }
+        document.getElementById("detailTbody").innerHTML =
+          rowHtml("招商银行", CMB.code, stCmb, "总市值 " + CMB.totalMcapYi.toFixed(0) + " 亿 ｜ PE " + CMB.peTtm + " ｜ PB " + CMB.pb, false) +
+          rowHtml("中国平安", PA.code, stPa, "总市值 " + PA.totalMcapYi.toFixed(0) + " 亿 ｜ PE " + PA.peTtm + " ｜ PB " + PA.pb, false) +
+          rowHtml("沪深 300（参照）", HS.code, stHs, "—", true);
+
+        // ------------------------------------------------------------
+        // V1: 全年上下文 + 当前选中区间累计涨跌幅走势（内置 dataZoom 双滑块）
+        // 为保留全年上下文（R18/R21）同时准确展示所选起算基准，按当前 startIdx 的基准重算全序列并在 dataZoom 高亮区间
+        // ------------------------------------------------------------
+        const fullCmbFromBase = CMB.closeSeries.map(function (c) {
+          return Number(((c / stCmb.basePrice - 1) * 100).toFixed(2));
+        });
+        const fullPaFromBase = PA.closeSeries.map(function (c) {
+          return Number(((c / stPa.basePrice - 1) * 100).toFixed(2));
+        });
+        const fullHsFromBase = HS.closeSeries.map(function (c) {
+          return Number(((c / stHs.basePrice - 1) * 100).toFixed(2));
+        });
+
+        document.getElementById("subV1").textContent =
+          "当前起算基准：" + stCmb.baseLabel + " 收盘 = 0.00%（前复权）；拖动下方时间滑块可自由试算任意买入—持有窗口";
+
+        chartV1.setOption({
+          animationDuration: 240,
+          legend: {
+            top: 4,
+            left: "center",
+            textStyle: { color: ax.textColor, fontSize: 12.5 },
+            selected: { "沪深 300（参照）": state.showHs300 },
+          },
+          tooltip: {
+            trigger: "axis",
+            backgroundColor: ax.tooltipBg,
+            borderColor: ax.tooltipBorder,
+            textStyle: { color: ax.tooltipText, fontSize: 12.5 },
+            formatter: function (params) {
+              if (!params || !params.length) return "";
+              const dIdx = params[0].dataIndex;
+              const dt = DATES[dIdx];
+              const lines = ["<strong>" + dt + "</strong>（起算基准：" + stCmb.baseLabel + "）"];
+              params.forEach(function (p) {
+                if (p.seriesName.indexOf("招商银行") >= 0) {
+                  lines.push(
+                    '<span style="color:' + SERIES_COLOR.cmb + '">● 招商银行：</span><strong>' +
+                    VisKit.fmtArrowPct(p.value) + "</strong>（收盘 " + CMB.closeSeries[dIdx].toFixed(2) +
+                    " 元，当日 " + VisKit.fmtPct(CMB.dailyPctSeries[dIdx]) + "）"
+                  );
+                } else if (p.seriesName.indexOf("中国平安") >= 0) {
+                  lines.push(
+                    '<span style="color:' + SERIES_COLOR.pa + '">◆ 中国平安：</span><strong>' +
+                    VisKit.fmtArrowPct(p.value) + "</strong>（收盘 " + PA.closeSeries[dIdx].toFixed(2) +
+                    " 元，当日 " + VisKit.fmtPct(PA.dailyPctSeries[dIdx]) + "）"
+                  );
+                } else {
+                  lines.push(
+                    '<span style="color:' + SERIES_COLOR.hs + '">- 沪深 300：</span>' +
+                    VisKit.fmtArrowPct(p.value) + "（" + HS.closeSeries[dIdx].toFixed(2) + " 点）"
+                  );
+                }
+              });
+              return lines.join("<br/>");
+            },
+          },
+          grid: { left: 58, right: 66, top: 48, bottom: 72 },
+          xAxis: {
+            type: "category",
+            data: DATES,
+            axisLine: { lineStyle: { color: ax.lineColor } },
+            axisLabel: { color: ax.subTextColor, fontSize: 11.5 },
+          },
+          yAxis: {
+            type: "value",
+            name: "相对起算日累计涨跌幅 (%)",
+            nameTextStyle: { color: ax.subTextColor, fontSize: 12, align: "left" },
+            axisLabel: {
+              color: ax.subTextColor,
+              formatter: function (v) { return (v > 0 ? "+" : "") + v + "%"; },
+            },
+            splitLine: { lineStyle: { color: ax.splitLineColor } },
+          },
+          dataZoom: [
+            {
+              type: "slider",
+              xAxisIndex: 0,
+              startValue: sIdx,
+              endValue: eIdx,
+              height: 26,
+              bottom: 14,
+              borderColor: ax.lineColor,
+              textStyle: { color: ax.subTextColor },
+            },
+            {
+              type: "inside",
+              xAxisIndex: 0,
+              startValue: sIdx,
+              endValue: eIdx,
+            },
+          ],
+          series: [
+            {
+              name: "招商银行（600036.SH）",
+              type: "line",
+              data: fullCmbFromBase,
+              symbol: "circle",
+              symbolSize: 5,
+              showSymbol: dayCount <= 45,
+              lineStyle: { width: 2.8, color: SERIES_COLOR.cmb },
+              itemStyle: { color: SERIES_COLOR.cmb },
+              markLine: {
+                silent: true,
+                symbol: "none",
+                lineStyle: { type: "dashed", color: pal.neutral, width: 1 },
+                data: [{ yAxis: 0, label: { formatter: "0% 盈亏线", color: ax.subTextColor } }],
+              },
+            },
+            {
+              name: "中国平安（601318.SH）",
+              type: "line",
+              data: fullPaFromBase,
+              symbol: "diamond",
+              symbolSize: 6,
+              showSymbol: dayCount <= 45,
+              lineStyle: { width: 2.6, color: SERIES_COLOR.pa },
+              itemStyle: { color: SERIES_COLOR.pa },
+            },
+            {
+              name: "沪深 300（参照）",
+              type: "line",
+              data: fullHsFromBase,
+              symbol: "none",
+              lineStyle: { width: 1.6, type: "dashed", color: SERIES_COLOR.hs },
+              itemStyle: { color: SERIES_COLOR.hs },
+            },
+          ],
+        }, true);
+
+        const altV1Compare = diffRet === 0
+          ? "两者对比：两股在当前区间累计涨跌幅按当前显示精度持平（均为 " + VisKit.fmtPct(stCmb.totalRet) + "）。"
+          : "两者对比：" + (diffRet > 0 ? "招商银行" : "中国平安") + "在当前区间累计涨跌幅领先另一只 " + Math.abs(diffRet).toFixed(2) + " 个百分点。";
+        VisKit.renderAltSummary("#altV1", "视图 1（区间累计涨跌幅对比）", [
+          "所选区间 " + DATES[sIdx] + " 至 " + DATES[eIdx] + "（起算基准：" + stCmb.baseLabel + "）：招商银行累计 " +
+            VisKit.fmtArrowPct(stCmb.totalRet) + "（收盘 " + stCmb.basePrice.toFixed(2) + " → " + stCmb.endPrice.toFixed(2) + " 元）。",
+          "同期中国平安累计 " + VisKit.fmtArrowPct(stPa.totalRet) + "（收盘 " + stPa.basePrice.toFixed(2) + " → " + stPa.endPrice.toFixed(2) +
+            " 元）；沪深 300 累计 " + VisKit.fmtArrowPct(stHs.totalRet) + "。",
+          altV1Compare,
+        ]);
+
+        // ------------------------------------------------------------
+        // V2: 所选区间内的逐日水下回撤对比（共享区间过滤联动，标注各自最大回撤点）
+        // ------------------------------------------------------------
+        function troughOffset(idx, len, ddVal) {
+          const dx = idx <= 1 ? 30 : idx >= len - 2 ? -30 : 0;
+          const dy = ddVal === 0 ? 18 : -16;
+          return [dx, dy];
+        }
+
+        document.getElementById("subV2").textContent =
+          "以所选区间内收盘高点起算回撤（0% 表示收盘处于区间至今最高点）：招行最大回撤 " + VisKit.fmtArrowPct(stCmb.maxDd) +
+          "（谷底 " + stCmb.maxDdTroughDate + "）｜ 平安 " + VisKit.fmtArrowPct(stPa.maxDd) + "（谷底 " + stPa.maxDdTroughDate + "）";
+
+        chartV2.setOption({
+          animationDuration: 240,
+          legend: {
+            top: 4,
+            left: "center",
+            textStyle: { color: ax.textColor, fontSize: 12 },
+          },
+          tooltip: {
+            trigger: "axis",
+            backgroundColor: ax.tooltipBg,
+            borderColor: ax.tooltipBorder,
+            textStyle: { color: ax.tooltipText, fontSize: 12.5 },
+            formatter: function (params) {
+              if (!params || !params.length) return "";
+              const idx = params[0].dataIndex;
+              const lines = ["<strong>" + sliceDates[idx] + "</strong>（距区间内前高回撤）"];
+              params.forEach(function (p) {
+                lines.push(p.marker + p.seriesName + "：<strong>" + VisKit.fmtPct(p.value) + "</strong>");
+              });
+              return lines.join("<br/>");
+            },
+          },
+          grid: { left: 56, right: 24, top: 48, bottom: 36 },
+          xAxis: {
+            type: "category",
+            data: sliceDates,
+            axisLine: { lineStyle: { color: ax.lineColor } },
+            axisLabel: { color: ax.subTextColor, fontSize: 11 },
+          },
+          yAxis: {
+            type: "value",
+            max: 0,
+            name: "距阶段高点回撤 (%)",
+            nameTextStyle: { color: ax.subTextColor, fontSize: 12, align: "left" },
+            axisLabel: {
+              color: ax.subTextColor,
+              formatter: function (v) { return v + "%"; },
+            },
+            splitLine: { lineStyle: { color: ax.splitLineColor } },
+          },
+          series: [
+            {
+              name: "招商银行回撤",
+              type: "line",
+              data: stCmb.ddSeries,
+              symbol: "circle",
+              showSymbol: false,
+              lineStyle: { width: 2.3, color: SERIES_COLOR.cmb },
+              itemStyle: { color: SERIES_COLOR.cmb },
+              areaStyle: { color: "rgba(180, 83, 9, 0.10)" },
+              markPoint: {
+                symbol: "roundRect",
+                symbolSize: [82, 24],
+                symbolOffset: troughOffset(stCmb.maxDdTroughIdx, sliceDates.length, stCmb.maxDd),
+                itemStyle: { color: SERIES_COLOR.cmb },
+                label: {
+                  formatter: function () { return "招行 " + stCmb.maxDd.toFixed(2) + "%"; },
+                  fontSize: 10.5,
+                  color: "#ffffff",
+                },
+                data: [{ coord: [stCmb.maxDdTroughIdx, stCmb.maxDd] }],
+              },
+            },
+            {
+              name: "中国平安回撤",
+              type: "line",
+              data: stPa.ddSeries,
+              symbol: "diamond",
+              showSymbol: false,
+              lineStyle: { width: 2.3, color: SERIES_COLOR.pa },
+              itemStyle: { color: SERIES_COLOR.pa },
+              areaStyle: { color: "rgba(37, 99, 235, 0.10)" },
+              markPoint: {
+                symbol: "roundRect",
+                symbolSize: [82, 24],
+                symbolOffset: troughOffset(stPa.maxDdTroughIdx, sliceDates.length, stPa.maxDd),
+                itemStyle: { color: SERIES_COLOR.pa },
+                label: {
+                  formatter: function () { return "平安 " + stPa.maxDd.toFixed(2) + "%"; },
+                  fontSize: 10.5,
+                  color: "#ffffff",
+                },
+                data: [{ coord: [stPa.maxDdTroughIdx, stPa.maxDd] }],
+              },
+            },
+          ],
+        }, true);
+
+        VisKit.renderAltSummary("#altV2", "视图 2（区间水下回撤对比）", [
+          "在 " + DATES[sIdx] + " 至 " + DATES[eIdx] + " 期间，招商银行最大回撤为 " + VisKit.fmtArrowPct(stCmb.maxDd) +
+            "（阶段高点 " + stCmb.maxDdPeakDate + " → 最低谷 " + stCmb.maxDdTroughDate + "，最长连续 " + stCmb.maxUnderDays + " 个交易日未创新高）。",
+          "同期中国平安最大回撤为 " + VisKit.fmtArrowPct(stPa.maxDd) +
+            "（阶段高点 " + stPa.maxDdPeakDate + " → 最低谷 " + stPa.maxDdTroughDate + "，最长连续 " + stPa.maxUnderDays + " 个交易日未创新高）。",
+        ]);
+
+        // ------------------------------------------------------------
+        // V3: 12 个月逐月涨跌幅并排柱状图 OR 当前区间单日涨跌分段天数柱状图（严格零基线 R17）
+        // ------------------------------------------------------------
+        function bestWorstMonth(mObj) {
+          let bestM = MONTHS[0], worstM = MONTHS[0];
+          MONTHS.forEach(function (m) {
+            if (mObj[m] > mObj[bestM]) bestM = m;
+            if (mObj[m] < mObj[worstM]) worstM = m;
+          });
+          return { bestM: bestM, bestV: mObj[bestM], worstM: worstM, worstV: mObj[worstM] };
+        }
+
+        if (state.v3Mode === "monthly") {
+          document.getElementById("titleV3").textContent =
+            "视图 3（V3）：2024 年 12 个月逐月涨跌幅对比（点击月份联动聚焦）";
+          document.getElementById("subV3").textContent =
+            "月涨跌固定以上月末收盘为基准（纵轴从 0% 起画），区间走势（V1）则按你所选的基准计算；招行全年 " +
+            stCmb.upMonths + " 个月收涨、平安 " + stPa.upMonths + " 个月收涨，点击任一月份可聚焦日线";
+
+          const mLabels = MONTHS.map(function (m) { return m.slice(5) + "月"; });
+          const cmbMonthData = MONTHS.map(function (m) {
+            const val = CMB.monthlyReturns[m];
+            const isSel = state.selectedMonth === m;
+            return {
+              value: val,
+              monthKey: m,
+              itemStyle: {
+                color: SERIES_COLOR.cmb,
+                opacity: !state.selectedMonth || isSel ? 0.92 : 0.32,
+                borderColor: isSel ? pal.up : "transparent",
+                borderWidth: isSel ? 2 : 0,
+              },
+            };
+          });
+          const paMonthData = MONTHS.map(function (m) {
+            const val = PA.monthlyReturns[m];
+            const isSel = state.selectedMonth === m;
+            return {
+              value: val,
+              monthKey: m,
+              itemStyle: {
+                color: SERIES_COLOR.pa,
+                opacity: !state.selectedMonth || isSel ? 0.92 : 0.32,
+                borderColor: isSel ? pal.up : "transparent",
+                borderWidth: isSel ? 2 : 0,
+              },
+            };
+          });
+
+          chartV3.setOption({
+            animationDuration: 240,
+            legend: {
+              top: 4,
+              left: "center",
+              textStyle: { color: ax.textColor, fontSize: 12 },
+            },
+            tooltip: {
+              trigger: "axis",
+              axisPointer: { type: "shadow" },
+              backgroundColor: ax.tooltipBg,
+              borderColor: ax.tooltipBorder,
+              textStyle: { color: ax.tooltipText, fontSize: 12.5 },
+              formatter: function (params) {
+                if (!params || !params.length) return "";
+                const mKey = MONTHS[params[0].dataIndex];
+                return [
+                  "<strong>" + mKey + " 单月涨跌幅</strong>（固定以上月末收盘为基准；区间走势按所选基准计算）",
+                  "● 招商银行：<strong>" + VisKit.fmtArrowPct(CMB.monthlyReturns[mKey]) + "</strong>",
+                  "◆ 中国平安：<strong>" + VisKit.fmtArrowPct(PA.monthlyReturns[mKey]) + "</strong>",
+                  "- 沪深 300：" + VisKit.fmtArrowPct(HS.monthlyReturns[mKey]),
+                ].join("<br/>");
+              },
+            },
+            grid: { left: 52, right: 20, top: 48, bottom: 36 },
+            xAxis: {
+              type: "category",
+              data: mLabels,
+              axisLine: { lineStyle: { color: ax.lineColor } },
+              axisLabel: { color: ax.subTextColor, fontSize: 11.5 },
+            },
+            yAxis: {
+              type: "value",
+              name: "单月涨跌幅 (%)",
+              nameTextStyle: { color: ax.subTextColor, fontSize: 12, align: "left" },
+              axisLabel: {
+                color: ax.subTextColor,
+                formatter: function (v) { return (v > 0 ? "+" : "") + v + "%"; },
+              },
+              splitLine: { lineStyle: { color: ax.splitLineColor } },
+            },
+            series: [
+              {
+                name: "招商银行月涨跌",
+                type: "bar",
+                barGap: "12%",
+                itemStyle: { color: SERIES_COLOR.cmb },
+                data: cmbMonthData,
+              },
+              {
+                name: "中国平安月涨跌",
+                type: "bar",
+                itemStyle: { color: SERIES_COLOR.pa },
+                data: paMonthData,
+              },
+            ],
+          }, true);
+
+          const bwCmb = bestWorstMonth(CMB.monthlyReturns);
+          const bwPa = bestWorstMonth(PA.monthlyReturns);
+          VisKit.renderAltSummary("#altV3", "视图 3（2024 年 12 个月逐月涨跌幅对比）", [
+            "口径说明：月度柱图固定以上月末收盘价为基准计算各月涨跌；上方区间走势（V1）与顶部累计涨跌则按当前所选基准（" + stCmb.baseLabel + "）计算。",
+            "招商银行 2024 年共 " + stCmb.upMonths + " 个月上涨，单月最大涨幅出现在 " + bwCmb.bestM + "（" + VisKit.fmtArrowPct(bwCmb.bestV) +
+              "），单月最大回落出现在 " + bwCmb.worstM + "（" + VisKit.fmtArrowPct(bwCmb.worstV) + "）。",
+            "中国平安 2024 年共 " + stPa.upMonths + " 个月上涨，单月最大涨幅出现在 " + bwPa.bestM + "（" + VisKit.fmtArrowPct(bwPa.bestV) +
+              "），单月最大回落出现在 " + bwPa.worstM + "（" + VisKit.fmtArrowPct(bwPa.worstV) + "）。",
+          ]);
+        } else {
+          document.getElementById("titleV3").textContent =
+            "视图 3（V3）：所选区间单日涨跌幅五档天数对比（单列平盘）";
+          document.getElementById("subV3").textContent =
+            "统计 " + DATES[sIdx] + " 至 " + DATES[eIdx] + " 共 " + dayCount + " 个交易日内大跌、小跌、平盘、小涨、大涨的天数（纵轴从 0 天起画）";
+
+          const binNames = ["单日跌超 2%\n(<-2%)", "单日小跌\n(-2%~<0%)", "单日平盘\n(0.00%)", "单日小涨\n(>0%~+2%)", "单日涨超 2%\n(>+2%)"];
+          chartV3.setOption({
+            animationDuration: 240,
+            legend: {
+              top: 4,
+              left: "center",
+              textStyle: { color: ax.textColor, fontSize: 12 },
+            },
+            tooltip: {
+              trigger: "axis",
+              axisPointer: { type: "shadow" },
+              backgroundColor: ax.tooltipBg,
+              borderColor: ax.tooltipBorder,
+              textStyle: { color: ax.tooltipText, fontSize: 12.5 },
+            },
+            grid: { left: 52, right: 20, top: 48, bottom: 44 },
+            xAxis: {
+              type: "category",
+              data: binNames,
+              axisLine: { lineStyle: { color: ax.lineColor } },
+              axisLabel: { color: ax.subTextColor, fontSize: 11, interval: 0 },
+            },
+            yAxis: {
+              type: "value",
+              name: "交易日天数 (天)",
+              nameTextStyle: { color: ax.subTextColor, fontSize: 12, align: "left" },
+              axisLabel: { color: ax.subTextColor },
+              splitLine: { lineStyle: { color: ax.splitLineColor } },
+            },
+            series: [
+              {
+                name: "招商银行天数",
+                type: "bar",
+                barGap: "15%",
+                itemStyle: { color: SERIES_COLOR.cmb },
+                label: { show: true, position: "top", color: ax.textColor, fontSize: 11 },
+                data: stCmb.bins,
+              },
+              {
+                name: "中国平安天数",
+                type: "bar",
+                itemStyle: { color: SERIES_COLOR.pa },
+                label: { show: true, position: "top", color: ax.textColor, fontSize: 11 },
+                data: stPa.bins,
+              },
+            ],
+          }, true);
+
+          VisKit.renderAltSummary("#altV3", "视图 3（所选区间单日涨跌五档天数对比）", [
+            "所选区间共 " + dayCount + " 个交易日，招商银行：跌超 2% 共 " + stCmb.bins[0] + " 天，小跌 " + stCmb.bins[1] +
+              " 天，平盘 " + stCmb.bins[2] + " 天，小涨 " + stCmb.bins[3] + " 天，涨超 2% 共 " + stCmb.bins[4] + " 天（合计 " +
+              (stCmb.bins[0] + stCmb.bins[1] + stCmb.bins[2] + stCmb.bins[3] + stCmb.bins[4]) + " 天）。",
+            "同期中国平安：跌超 2% 共 " + stPa.bins[0] + " 天，小跌 " + stPa.bins[1] + " 天，平盘 " + stPa.bins[2] +
+              " 天，小涨 " + stPa.bins[3] + " 天，涨超 2% 共 " + stPa.bins[4] + " 天（合计 " +
+              (stPa.bins[0] + stPa.bins[1] + stPa.bins[2] + stPa.bins[3] + stPa.bins[4]) + " 天）。",
+          ]);
+        }
+      }
+
+      // ------------------------------------------------------------
+      // 交互绑定（Filter / Connect / Select / Reconfigure / Encode）
+      // ------------------------------------------------------------
+      function syncPresetButtons(presetKey) {
+        state.activePreset = presetKey;
+        document.querySelectorAll("[data-preset]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-preset") === presetKey);
+        });
+      }
+
+      chartV1.on("datazoom", function () {
+        if (syncingZoom) return;
+        const opt = chartV1.getOption();
+        if (!opt || !opt.dataZoom || !opt.dataZoom.length) return;
+        const dz = opt.dataZoom[0];
+        let s = typeof dz.startValue === "number" ? dz.startValue : Math.round((dz.start / 100) * (DATES.length - 1));
+        let e = typeof dz.endValue === "number" ? dz.endValue : Math.round((dz.end / 100) * (DATES.length - 1));
+        s = Math.max(0, Math.min(DATES.length - 2, s));
+        e = Math.max(s + 1, Math.min(DATES.length - 1, e));
+        if (s !== state.startIdx || e !== state.endIdx) {
+          state.startIdx = s;
+          state.endIdx = e;
+          state.selectedMonth = null;
+          syncPresetButtons(s === 0 && e === DATES.length - 1 ? "full" : "");
+          syncingZoom = true;
+          renderAll();
+          syncingZoom = false;
+        }
+      });
+
+      chartV3.on("click", function (params) {
+        if (state.v3Mode !== "monthly") return;
+        const mKey = MONTHS[params.dataIndex];
+        if (!mKey) return;
+        if (state.selectedMonth === mKey) {
+          state.selectedMonth = null;
+          state.startIdx = 0;
+          state.endIdx = DATES.length - 1;
+          syncPresetButtons("full");
+        } else {
+          let first = -1;
+          let last = -1;
+          for (let i = 0; i < DATES.length; i++) {
+            if (DATES[i].indexOf(mKey) === 0) {
+              if (first === -1) first = i;
+              last = i;
+            }
+          }
+          if (first >= 0 && last > first) {
+            state.selectedMonth = mKey;
+            state.startIdx = first;
+            state.endIdx = last;
+            syncPresetButtons("");
+          }
+        }
+        renderAll();
+      });
+
+      document.querySelectorAll("[data-preset]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const key = btn.getAttribute("data-preset");
+          state.selectedMonth = null;
+          if (key === "full") {
+            state.startIdx = 0;
+            state.endIdx = DATES.length - 1;
+          } else if (key === "h1") {
+            state.startIdx = 0;
+            state.endIdx = DATES.findIndex(function (d) { return d > "2024-06-30"; }) - 1;
+          } else if (key === "dd") {
+            state.startIdx = Math.max(0, DATES.indexOf("2024-05-17"));
+            state.endIdx = Math.max(state.startIdx + 1, DATES.indexOf("2024-09-23"));
+          } else if (key === "post924") {
+            state.startIdx = Math.max(0, DATES.indexOf("2024-09-24"));
+            state.endIdx = DATES.length - 1;
+          }
+          syncPresetButtons(key);
+          renderAll();
+        });
+      });
+
+      document.getElementById("selBaseMode").addEventListener("change", function (e) {
+        state.baseMode = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById("chkShowHs300").addEventListener("change", function (e) {
+        state.showHs300 = e.target.checked;
+        renderAll();
+      });
+
+      document.getElementById("selV3Mode").addEventListener("change", function (e) {
+        state.v3Mode = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById("btnResetAll").addEventListener("click", function () {
+        state.startIdx = 0;
+        state.endIdx = DATES.length - 1;
+        state.baseMode = "prev";
+        state.showHs300 = true;
+        state.v3Mode = "monthly";
+        state.selectedMonth = null;
+        document.getElementById("selBaseMode").value = "prev";
+        document.getElementById("chkShowHs300").checked = true;
+        document.getElementById("selV3Mode").value = "monthly";
+        syncPresetButtons("full");
+        renderAll();
+      });
+
+      // 理由卡侧栏（R30：每张视图对应实际实现，聚焦 2–3 条核心规则）
+      VisKit.initRationaleDrawer("#btnRationale", [
+        {
+          viewName: "V1 区间累计涨跌幅走势对比（%）",
+          chartType: "同起点累计涨跌幅多序列折线图（配底部时间区间滑块）",
+          encoding: "交易日期 → 横轴位置；相对起算日累计涨跌幅(%) → 纵轴共同位置标尺；股票身份 → 定性颜色与点形（招行琥珀棕圆点、平安靛蓝菱形、沪深300灰虚线）",
+          interaction: "拖动时间滑块或点快捷时段筛选区间（Filter & Explore），联动重算 V2 回撤与 KPI/对照表（Connect）；切换起算基期与大盘参照显示（Reconfigure）",
+          rules: ["R06", "R10", "R20"],
+          theoryNote: "两只股票绝对股价与指数点位量级不同，不用双 Y 轴叠加原始价，统一折算为明确起算基准日的累计涨跌幅放在同一纵轴精确比较。",
+          tradeoff: "弱化了每股绝对成交价格与日内高低波动；由悬浮提示、底部关键数值简表补足起止前复权收盘价，数据集不含日内开高低四价已在页脚说明。",
+        },
+        {
+          viewName: "V2 区间持有水下回撤对比",
+          chartType: "逐日水下动态回撤折线/浅面积对比图（峰值标记谷底极值点）",
+          encoding: "所选区间交易日 → 横轴位置；距所选区间内已出现收盘高点的回撤百分比(≤0%) → 纵轴位置；标的身份 → 与 V1 一致的颜色与符号",
+          interaction: "随 V1 时间滑块与 V3 月份点击统一按所选区间内收盘高点重算回撤、谷底日期与最长未创新高天数（Connect）；悬停读取单日回撤深度（Abstract/Elaborate）",
+          rules: ["R04", "R06", "R26"],
+          theoryNote: "回撤统一定义为当前收盘价相对所选区间内已出现最高收盘价的回落比例（不混入区间前基准价，也不为全年单设例外），使任意子区间与全年在相同无新高时段的定义保持一致。",
+          tradeoff: "只反映所选区间内部的阶段高点回落，不计量进入区间前的历史高点；区间整体盈亏由上方 V1 累计涨跌幅曲线共同补足。",
+        },
+        {
+          viewName: "V3 12 个月逐月涨跌幅 / 单日涨跌五档天数并排柱状图",
+          chartType: "零基线分组并排柱状图（支持切换月度收益与单日涨跌五档天数，单列平盘）",
+          encoding: "月份（1—12月）或单日涨跌五档（大跌/小跌/平盘/小涨/大涨） → 横轴离散分类；单月涨跌幅(%)或交易日天数(天) → 纵轴从 0 起算的对齐柱高；标的身份 → 并排分组与颜色",
+          interaction: "点击任一月份柱条（Select）联动聚焦 V1、V2 查看该月日线走势（Connect）；下拉切换月度视角与单日波动天数视角（Reconfigure）",
+          rules: ["R06", "R10", "R17"],
+          theoryNote: "柱条严格以 0 为基线延伸（正数向上、负数向下）；月涨跌固定以上月末收盘为基准，紧邻说明上方区间走势按用户所选基准计算，避免两种基期混读。",
+          tradeoff: "按月汇总隐藏了月初与月末之间的月内折返；点击对应月份柱条即可在 V1、V2 展开该月逐日走势补足细节。",
+        },
+      ]);
+
+      VisKit.renderFooterMeta("#pageFooter", DS.meta);
+      VisKit.initColorblindToggle("#btnColorblind", function () {
+        renderAll();
+      });
+      VisKit.bindAutoResize([chartV1, chartV2, chartV3]);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

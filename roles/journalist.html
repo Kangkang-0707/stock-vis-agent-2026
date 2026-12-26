@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2024 A 股结构分化复盘 — 财经记者深度数据新闻专题</title>
+  <link rel="stylesheet" href="../assets/base-theme.css" />
+  <style>
+    /* Editorial Data-Journalism Enhancements (PC / Tablet Partitioned Poster + Annotated Chart, R28) */
+    .editorial-deck {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--text);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .editorial-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .editorial-lead {
+      margin: 6px 0 12px;
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--text);
+      max-width: 1020px;
+    }
+    .editorial-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+    .chapter-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chapter-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .chapter-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .section-divider {
+      grid-column: span 12;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 6px 0 -4px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--text);
+    }
+    .section-divider h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .section-divider .sec-note {
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+    .editorial-callout {
+      padding: 9px 13px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .editorial-callout strong {
+      color: var(--text);
+    }
+    .chart-box.hero-tall {
+      height: 455px;
+    }
+    .chart-box.mid-tall {
+      height: 450px;
+    }
+    .chart-box.bar-tall {
+      height: 495px;
+    }
+    .chart-box.detail-box {
+      height: 300px;
+    }
+    .case-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .case-chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .case-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .case-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .pair-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+    .pair-chips-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-subtle);
+    }
+    .live-stage-banner {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    .live-stage-banner .live-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .stock-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 640px) {
+      .stock-mini-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .stock-mini-stat {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .stock-mini-stat .lbl {
+      font-size: 11px;
+      color: var(--text-subtle);
+    }
+    .stock-mini-stat .val {
+      font-size: 14px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+    /* Newsroom Fact-Check & Citation Module */
+    .fact-check-wrap {
+      margin-top: 20px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+    }
+    .fact-check-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .fact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .fact-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .fact-card-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .fact-card h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .fact-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+    .citation-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      white-space: pre-wrap;
+      line-height: 1.6;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+    .copy-feedback {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-left: 6px;
+    }
+    .boundary-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+    .boundary-box strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title-wrap">
+      <span class="role-badge">财经记者 · 数据核查</span>
+      <h1>沪深 300 全年涨了 14.68%，9 月 24 日前后有哪些变化？</h1>
+      <p class="subtitle">覆盖 2024-01-02 至 2024-12-31（242 个交易日）｜收益率以 2023-12-29 收盘为年初基准；走势图以 2024-01-02 收盘为 100｜个股前复权</p>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="../index.html">← 返回总门户</a>
+      <button class="btn" id="btnColorblind" type="button">色盲友好模式（橙涨/蓝跌）</button>
+      <button class="btn" id="btnResetAll" type="button">一键重置筛选</button>
+      <button class="btn btn-primary" id="btnRationale" type="button">查看设计理由卡</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- 报道导语与章节导航（R21 阶段比较 + R28 平衡型新闻叙事） -->
+    <section class="editorial-deck" aria-label="专题导语">
+      <div class="editorial-kicker">DATA JOURNALISM SPECIAL · 2024 A-SHARE REVIEW</div>
+      <p class="editorial-lead" id="editorialLead">正在加载 2024 真实市场数据摘要…</p>
+      <div class="editorial-meta-row">
+        <div id="editorialDateline">口径：全页数据动态读取自 2024 A 股统一真实行情数据集，支持任意区间核验</div>
+        <nav class="chapter-nav" aria-label="专题章节锚点">
+          <a class="chapter-pill" href="#sec-scissor">01 分段看涨跌</a>
+          <a class="chapter-pill" href="#sec-sectors">02 十二行业反转</a>
+          <a class="chapter-pill" href="#sec-stocks">03 十八龙头温差</a>
+          <a class="chapter-pill" href="#sec-factcheck">04 事实核验与配文引用</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 状态反馈栏（R27 缩小评估鸿沟） -->
+    <section class="status-strip" id="statusStrip" aria-live="polite">
+      <div>当前时间窗口：<strong id="statusRange">2024-01-02 至 2024-12-31（242 个交易日）</strong></div>
+      <div>行业筛选：<strong id="statusSector">全部 12 组行业</strong></div>
+      <div>聚焦核验个股：<strong id="statusStock">东方财富（300059.SZ）</strong></div>
+      <div>当前色板：<strong id="statusPalette">传统红涨绿跌</strong></div>
+    </section>
+
+    <!-- 顶层 4 张动态 KPI 概览卡（R25 先概览） -->
+    <section class="kpi-grid" id="kpiGrid" aria-label="2024 A 股核心事实指标"></section>
+
+    <!-- 多视图分区海报主体 -->
+    <section class="view-grid">
+      <!-- 第一节：时间维度剪刀差 -->
+      <div class="section-divider" id="sec-scissor">
+        <h2>一、分段看涨跌：全年收益为何主要集中在 9·24 之后？</h2>
+        <span class="sec-note">拖拽底部滑块或点击预设阶段按钮，顶部核心指标卡与下方走势对照将同步重算（R26）</span>
+      </div>
+
+      <article class="vis-card col-12" data-view-card="view1">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title">视图 1：2024 核心宽基指数同基点净值与两市总成交额双层联图</h2>
+            <p class="vis-card-sub">上层：同基点净值（2024-01-02 = 100，纵轴非零起点，R10/R17）；下层：沪深两市每日总成交额（亿元，零基线，独立坐标系避免双 Y 轴，R20）</p>
+          </div>
+          <div class="vis-controls" id="ctrlView1">
+            <button class="btn active" type="button" data-range-preset="full">全年 242 日</button>
+            <button class="btn" type="button" data-range-preset="pre924">9·24 之前（至 9/23）</button>
+            <button class="btn" type="button" data-range-preset="post924">9·24 之后（9/24–年末）</button>
+            <button class="btn" type="button" data-range-preset="octPeak">放量核心窗（9/24–10/31）</button>
+          </div>
+        </div>
+        <div class="editorial-callout" id="calloutView1"></div>
+        <div id="chart1" class="chart-box hero-tall" role="img" aria-label="2024年沪深300、科创50、上证指数、创业板指同基点净值走势与沪深两市每日总成交额上下对齐联图，标注8月13日地量、9月24日政策拐点与10月8日成交峰值"></div>
+        <div id="alt1"></div>
+      </article>
+
+      <!-- 第二节：行业反转与龙头象限 -->
+      <div class="section-divider" id="sec-sectors">
+        <h2>二、行业与龙头切面：12 个行业的阶段位移与 18 龙头四象限分化</h2>
+        <span class="sec-note">点击左侧行业行或右侧散点，可联动筛选并高亮对应行业与个股（R26）</span>
+      </div>
+
+      <article class="vis-card col-6" data-view-card="view2">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title">视图 2：12 个选取的行业“9·24 前 vs 9·24 后”反转哑铃图</h2>
+            <p class="vis-card-sub">共同 0% 参考线；前段截至 9 月 23 日收盘、相对 2023-12-29，后段从 9 月 24 日至年末、相对 9 月 23 日收盘（单位：%）；点击行业联动筛选右侧与下方龙头视图</p>
+          </div>
+          <div class="vis-controls" id="ctrlView2">
+            <button class="btn active" type="button" data-sector-sort="retPrevYear">按全年</button>
+            <button class="btn" type="button" data-sector-sort="retPre924">按 9·24 前</button>
+            <button class="btn" type="button" data-sector-sort="retPost924">按 9·24 后</button>
+            <button class="btn" type="button" data-sector-sort="swing">按反转跨度</button>
+          </div>
+        </div>
+        <div id="chart2" class="chart-box mid-tall" role="img" aria-label="12个选取的行业板块在2024年9月24日前后的阶段涨跌幅反转哑铃图，横轴为百分比涨跌幅并标示0%参考线"></div>
+        <div id="alt2"></div>
+      </article>
+
+      <article class="vis-card col-6" data-view-card="view3">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title">视图 3：18 只跨行业龙头“9·24 前 vs 9·24 后”四象限分化散点图</h2>
+            <p class="vis-card-sub">横轴=截至 9 月 23 日相对上年末的涨跌（%），纵轴=9 月 24 日至年末相对 9 月 23 日收盘的涨跌（%）；虚线曲线为全年 0% 盈亏平衡线；按 5 个行业大类着色（R15）；点击散点查看走势对照</p>
+          </div>
+          <div class="vis-controls">
+            <button class="btn" id="btnClearSector" type="button">显示全部行业</button>
+          </div>
+        </div>
+        <div id="chart3" class="chart-box mid-tall" role="img" aria-label="18只跨行业A股龙头在9月24日前后涨跌幅四象限散点图，标注全年盈亏平衡线与东方财富、中芯国际、比亚迪、贵州茅台、迈瑞医疗位置"></div>
+        <div id="alt3"></div>
+      </article>
+
+      <!-- 第三节：18 龙头精确排序 + 个股对标核验 -->
+      <div class="section-divider" id="sec-stocks">
+        <h2>三、个股温差核验：18 只代表龙头精确排名与个案相对沪深 300 走势</h2>
+        <span class="sec-note">左图严格保持 0% 基准线量化真实温差（R17），右图提供典型案例逐日对照与口径速查</span>
+      </div>
+
+      <article class="vis-card col-7" data-view-card="view4">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title">视图 4：18 只跨行业代表龙头涨跌幅精确排序条形图</h2>
+            <p class="vis-card-sub" id="subView4">严格以 0% 为基准线（单位：%），叠加 ▲/▼ 冗余符号（R06/R12/R17）；点击任意柱条在右侧展开对标走势</p>
+          </div>
+          <div class="vis-controls" id="ctrlView4">
+            <button class="btn active" type="button" data-bar-mode="retPrevYear">2024 全年</button>
+            <button class="btn" type="button" data-bar-mode="retPre924">9·24 前</button>
+            <button class="btn" type="button" data-bar-mode="retPost924">9·24 后</button>
+            <button class="btn" type="button" data-bar-mode="brushed">随视图 1 刷选</button>
+            <select class="ctrl-select" id="selSectorFilter" aria-label="按行业筛选龙头股">
+              <option value="ALL">全部行业（18 只）</option>
+            </select>
+          </div>
+        </div>
+        <div class="editorial-callout" id="calloutView4" aria-live="polite"></div>
+        <div id="chart4" class="chart-box bar-tall" role="img" aria-label="18只跨行业代表龙头股在所选口径下的涨跌幅水平双向排序条形图，严格从0%基线出发，叠加沪深300同期基准线与18龙头池中位数参考线"></div>
+        <div id="alt4"></div>
+      </article>
+
+      <article class="vis-card col-5" data-view-card="view5">
+        <div class="vis-card-header">
+          <div>
+            <h2 class="vis-card-title" id="titleView5">视图 5：典型龙头 vs 沪深 300 同基点走势对照</h2>
+            <p class="vis-card-sub">基期 2024-01-02 = 100（纵轴非零起点，随视图 1 时间范围联动，R10/R17/R26）</p>
+          </div>
+          <div class="vis-controls">
+            <select class="ctrl-select" id="selStockDetail" aria-label="选择主聚焦龙头股"></select>
+            <select class="ctrl-select" id="selStockCompare" aria-label="叠加第2只对照龙头">
+              <option value="NONE">叠加第 2 只龙头：无</option>
+            </select>
+          </div>
+        </div>
+        <div class="case-chips" id="caseChips" aria-label="典型报道个案快捷切换"></div>
+        <div class="pair-chips" id="pairChips" aria-label="冰火双龙头同屏对照预设"></div>
+        <div id="chart5" class="chart-box detail-box" role="img" aria-label="选中代表龙头股与可选第2只对照龙头及沪深300在2024年同基点净值对比折线图"></div>
+        <div class="stock-mini-grid" id="stockMiniGrid" aria-label="选中个股核验指标卡"></div>
+        <div id="alt5"></div>
+      </article>
+    </section>
+
+    <!-- 第四节：新闻采编事实核验卡片与一键复制出处工具箱 -->
+    <section class="fact-check-wrap" id="sec-factcheck" data-fact-check-box="true" aria-label="新闻事实核验与配文引用工具箱">
+      <div class="fact-check-head">
+        <div>
+          <span class="role-badge">采编核稿工作箱 · Fact-Check &amp; Citation</span>
+          <h2 class="vis-card-title" style="margin-top:4px;">规范事实核验卡片与可核查出处摘要（供配文引用与读者复核）</h2>
+          <p class="vis-card-sub">下方全部数值均按当前数据集实时计算生成，明确标示自然年口径、前复权说明及真实数据源，避免口语化估算</p>
+        </div>
+        <div class="vis-controls">
+          <button class="btn btn-primary" id="btnCopyStageLead" type="button">一键复制【当前阶段客观新闻导语】</button>
+          <button class="btn" id="btnCopySummary" type="button">复制【专题完整核验摘要】</button>
+          <button class="btn" id="btnCopyStock" type="button">复制【当前个股/双股核验卡】</button>
+          <button class="btn" id="btnExportCsv" type="button">导出核查表（CSV）</button>
+          <span class="copy-feedback" id="copyFeedback" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="live-stage-banner" id="liveStageFactCard" aria-live="polite"></div>
+
+      <div class="fact-grid" id="factGrid"></div>
+
+      <div style="font-size:12px;font-weight:600;color:var(--text-subtle);margin-bottom:6px;">
+        标准配文引用预览（随视图 1 刷选区间、视图 4 阶段切换及视图 5 双股对照实时更新）：
+      </div>
+      <div class="citation-box" id="citationPreview"></div>
+
+      <div class="boundary-box" id="boundaryBox"></div>
+    </section>
+
+    <!-- 数据来源与抓取时间页脚（R23） -->
+    <footer class="page-footer" id="pageFooter"></footer>
+  </main>
+
+  <script src="../libs/echarts.min.js"></script>
+  <script src="../data/dataset.js"></script>
+  <script src="../assets/common-utils.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const DS = window.STOCK_DATASET;
+      if (!DS) {
+        document.body.innerHTML = "<p style='padding:24px;'>未加载到 ../data/dataset.js 真实数据集，请检查相对路径。</p>";
+        return;
+      }
+
+      const dates = DS.dates;
+      const totalDays = dates.length;
+      const idx924 = dates.indexOf("2024-09-24");
+      const idxPre924End = idx924 - 1;
+      const idxOctEnd = dates.indexOf("2024-10-31");
+      const idxPeakDay = dates.indexOf(DS.market.peakTurnoverDay.date);
+      const idxMinDay = dates.indexOf(DS.market.minTurnoverDay.date);
+
+      const hs300 = DS.market.indices.sh000300;
+      const shIdx = DS.market.indices.sh000001;
+      const cybIdx = DS.market.indices.sz399006;
+      const kc50Idx = DS.market.indices.sh000688;
+      const turnover = DS.market.totalTurnoverYi;
+      const sectors = DS.sectors;
+      const stocks = DS.stocks;
+
+      const HERO_STOCKS = ["东方财富", "中芯国际", "比亚迪", "贵州茅台", "迈瑞医疗"];
+      const HERO_TAGS = {
+        "东方财富": "非银高弹性反转",
+        "中芯国际": "科技高弹性反转",
+        "比亚迪": "全年稳步领跑",
+        "贵州茅台": "大消费承压收跌",
+        "迈瑞医疗": "医药承压收跌",
+      };
+      const GROUP_ORDER = ["大金融", "科技电子", "新能源与汽车", "大消费", "医药与红利"];
+      const PAIR_PRESETS = [
+        { a: "东方财富", b: "贵州茅台", label: "东方财富 vs 贵州茅台" },
+        { a: "比亚迪", b: "迈瑞医疗", label: "比亚迪 vs 迈瑞医疗" },
+        { a: "中芯国际", b: "贵州茅台", label: "中芯国际 vs 贵州茅台" },
+      ];
+
+      const state = {
+        startIdx: 0,
+        endIdx: totalDays - 1,
+        presetKey: "full",
+        sectorSort: "retPrevYear",
+        selectedSector: "ALL",
+        barMode: "retPrevYear",
+        selectedStock: "东方财富",
+        compareStock: "NONE",
+      };
+
+      function getCompareStock() {
+        if (!state.compareStock || state.compareStock === "NONE" || state.compareStock === state.selectedStock) {
+          return null;
+        }
+        return stocks.find(function (s) { return s.name === state.compareStock; }) || null;
+      }
+
+      // Unified exact interval return helper consistent with retPrevYear / retPre924 / retPost924
+      function calcIntervalReturn(item, sIdx, eIdx) {
+        if (sIdx === 0 && eIdx === totalDays - 1) return item.retPrevYear;
+        if (sIdx === 0 && eIdx === idxPre924End) return item.retPre924;
+        if (sIdx === idx924 && eIdx === totalDays - 1) return item.retPost924;
+        const nav = item.navSeries;
+        const baseNav = sIdx === 0 ? nav[totalDays - 1] / (1 + item.retPrevYear / 100) : nav[sIdx - 1];
+        return Number(((nav[eIdx] / baseNav - 1) * 100).toFixed(2));
+      }
+
+      function getTurnoverStats(sIdx, eIdx) {
+        let sum = 0;
+        let maxV = -Infinity;
+        let maxI = sIdx;
+        let minV = Infinity;
+        let minI = sIdx;
+        for (let i = sIdx; i <= eIdx; i++) {
+          const v = turnover[i];
+          sum += v;
+          if (v > maxV) { maxV = v; maxI = i; }
+          if (v < minV) { minV = v; minI = i; }
+        }
+        const count = eIdx - sIdx + 1;
+        return {
+          avg: sum / count,
+          maxV: maxV,
+          maxDate: dates[maxI],
+          minV: minV,
+          minDate: dates[minI],
+          ratio: maxV / minV,
+          count: count,
+        };
+      }
+
+      function getStockByName(name) {
+        return stocks.find(function (s) { return s.name === name; }) || stocks[0];
+      }
+
+      function getGroupColorMap(pal) {
+        const map = {};
+        GROUP_ORDER.forEach(function (g, i) {
+          map[g] = pal.categorical[i % pal.categorical.length];
+        });
+        return map;
+      }
+
+      // Initialize ECharts instances
+      const chart1 = echarts.init(document.getElementById("chart1"));
+      const chart2 = echarts.init(document.getElementById("chart2"));
+      const chart3 = echarts.init(document.getElementById("chart3"));
+      const chart4 = echarts.init(document.getElementById("chart4"));
+      const chart5 = echarts.init(document.getElementById("chart5"));
+      const allCharts = [chart1, chart2, chart3, chart4, chart5];
+      VisKit.bindAutoResize(allCharts);
+
+      // Populate dropdown selectors & quick case chips
+      function initSelectors() {
+        const secSel = document.getElementById("selSectorFilter");
+        sectors.forEach(function (sec) {
+          const cnt = stocks.filter(function (st) { return st.sector === sec.name; }).length;
+          if (cnt > 0) {
+            const opt = document.createElement("option");
+            opt.value = sec.name;
+            opt.textContent = sec.name + "（" + cnt + " 只）";
+            secSel.appendChild(opt);
+          }
+        });
+        secSel.addEventListener("change", function () {
+          state.selectedSector = secSel.value;
+          if (state.selectedSector !== "ALL") {
+            const matched = stocks.filter(function (s) { return s.sector === state.selectedSector; });
+            if (matched.length && !matched.some(function (s) { return s.name === state.selectedStock; })) {
+              state.selectedStock = matched.slice().sort(function (a, b) { return b.retPrevYear - a.retPrevYear; })[0].name;
+            }
+          }
+          renderAllExceptChart1Zoom();
+        });
+
+        const stkSel = document.getElementById("selStockDetail");
+        const cmpSel = document.getElementById("selStockCompare");
+        stocks.slice().sort(function (a, b) { return b.retPrevYear - a.retPrevYear; }).forEach(function (st) {
+          const opt = document.createElement("option");
+          opt.value = st.name;
+          opt.textContent = st.name + "（" + st.code + " · " + st.sector + "）";
+          stkSel.appendChild(opt);
+
+          const opt2 = document.createElement("option");
+          opt2.value = st.name;
+          opt2.textContent = "叠加对照：" + st.name + "（" + VisKit.fmtPct(st.retPrevYear, 1) + "）";
+          cmpSel.appendChild(opt2);
+        });
+        stkSel.value = state.selectedStock;
+        stkSel.addEventListener("change", function () {
+          state.selectedStock = stkSel.value;
+          if (state.compareStock === state.selectedStock) {
+            state.compareStock = "NONE";
+            cmpSel.value = "NONE";
+          }
+          renderSelectionDependentViews();
+        });
+        cmpSel.value = state.compareStock;
+        cmpSel.addEventListener("change", function () {
+          state.compareStock = cmpSel.value === state.selectedStock ? "NONE" : cmpSel.value;
+          cmpSel.value = state.compareStock;
+          renderSelectionDependentViews();
+        });
+
+        const chipsWrap = document.getElementById("caseChips");
+        chipsWrap.innerHTML = HERO_STOCKS.map(function (name) {
+          return (
+            '<button class="case-chip" type="button" data-hero-stock="' + name + '">' +
+            name + " · " + HERO_TAGS[name] +
+            "</button>"
+          );
+        }).join("");
+        chipsWrap.addEventListener("click", function (ev) {
+          const btn = ev.target.closest("[data-hero-stock]");
+          if (!btn) return;
+          state.selectedStock = btn.getAttribute("data-hero-stock");
+          if (state.compareStock === state.selectedStock) {
+            state.compareStock = "NONE";
+            cmpSel.value = "NONE";
+          }
+          renderSelectionDependentViews();
+        });
+
+        const pairWrap = document.getElementById("pairChips");
+        pairWrap.innerHTML =
+          '<span class="pair-chips-lbl">冰火双龙头对照：</span>' +
+          PAIR_PRESETS.map(function (p) {
+            return '<button class="case-chip" type="button" data-pair-a="' + p.a + '" data-pair-b="' + p.b + '">' + p.label + "</button>";
+          }).join("") +
+          '<button class="case-chip" type="button" data-pair-clear="true">关闭双股叠加</button>';
+        pairWrap.addEventListener("click", function (ev) {
+          const clr = ev.target.closest("[data-pair-clear]");
+          if (clr) {
+            state.compareStock = "NONE";
+            cmpSel.value = "NONE";
+            renderSelectionDependentViews();
+            return;
+          }
+          const btn = ev.target.closest("[data-pair-a]");
+          if (!btn) return;
+          state.selectedStock = btn.getAttribute("data-pair-a");
+          state.compareStock = btn.getAttribute("data-pair-b");
+          stkSel.value = state.selectedStock;
+          cmpSel.value = state.compareStock;
+          renderSelectionDependentViews();
+        });
+      }
+
+      // Render editorial lead & header metadata
+      function renderEditorialLead() {
+        const sortedSec = sectors.slice().sort(function (a, b) { return b.retPrevYear - a.retPrevYear; });
+        const topSec = sortedSec[0];
+        const botSec = sortedSec[sortedSec.length - 1];
+        const secSpread = (topSec.retPrevYear - botSec.retPrevYear).toFixed(2);
+
+        const sortedStk = stocks.slice().sort(function (a, b) { return b.retPrevYear - a.retPrevYear; });
+        const topStk = sortedStk[0];
+        const botStk = sortedStk[sortedStk.length - 1];
+        const stkSpread = (topStk.retPrevYear - botStk.retPrevYear).toFixed(2);
+        const turnRatio = (DS.market.peakTurnoverDay.amountYi / DS.market.minTurnoverDay.amountYi).toFixed(2);
+
+        document.getElementById("editorialLead").innerHTML =
+          "<strong>报道核心发现：</strong>若仅看 2024 年末收盘，沪深 300 全年上涨 <strong>" +
+          VisKit.fmtPct(hs300.retPrevYear) + "</strong>、上证指数上涨 <strong>" + VisKit.fmtPct(shIdx.retPrevYear) +
+          "</strong>，似乎呈现整体回暖。但按时间与结构拆解后，市场存在显著的“冰火分化”：" +
+          "① <strong>分段看涨跌</strong>：9·24 政策节点前沪深 300 年内累跌 <strong>" + VisKit.fmtPct(hs300.retPre924) +
+          "</strong>，两市单日成交一度缩至 <strong>" + DS.market.minTurnoverDay.amountYi.toLocaleString("zh-CN") +
+          " 亿元</strong>（" + DS.market.minTurnoverDay.date + "）；9·24 之后沪深 300 反弹 <strong>" + VisKit.fmtPct(hs300.retPost924) +
+          "</strong>，单日成交峰值达 <strong>" + DS.market.peakTurnoverDay.amountYi.toLocaleString("zh-CN") +
+          " 亿元</strong>（" + DS.market.peakTurnoverDay.date + "，峰谷比 " + turnRatio + " 倍）；" +
+          "② <strong>行业与龙头温差</strong>：12 个行业全年首尾极差达 <strong>" + secSpread +
+          " 个百分点</strong>（" + topSec.name + " " + VisKit.fmtPct(topSec.retPrevYear) + " vs " + botSec.name + " " +
+          VisKit.fmtPct(botSec.retPrevYear) + "），18 只跨行业代表龙头首尾极差更扩大至 <strong>" + stkSpread +
+          " 个百分点</strong>（" + topStk.name + " " + VisKit.fmtPct(topStk.retPrevYear) + " vs " + botStk.name + " " +
+          VisKit.fmtPct(botStk.retPrevYear) + "）。";
+
+        document.getElementById("editorialDateline").textContent =
+          "数据区间：" + DS.meta.dateRange[0] + " 至 " + DS.meta.dateRange[1] +
+          "（" + DS.meta.tradingDays2024 + " 交易日）｜数据抓取时间：" + DS.meta.fetchedAt;
+      }
+
+      // Render Status Strip & 4 Dynamic KPI Cards (synced with View 1 dataZoom)
+      function renderStatusAndKPIs() {
+        const sIdx = state.startIdx;
+        const eIdx = state.endIdx;
+        const dayCnt = eIdx - sIdx + 1;
+        const pal = VisKit.getPalette();
+        const curStk = getStockByName(state.selectedStock);
+
+        document.getElementById("statusRange").textContent =
+          dates[sIdx] + " 至 " + dates[eIdx] + "（" + dayCnt + " 个交易日）";
+        document.getElementById("statusSector").textContent =
+          state.selectedSector === "ALL"
+            ? "全部 12 组行业（18 只代表龙头）"
+            : state.selectedSector + "（含 " + stocks.filter(function (s) { return s.sector === state.selectedSector; }).length + " 只代表龙头）";
+        const cmpStk = getCompareStock();
+        document.getElementById("statusStock").textContent = cmpStk
+          ? curStk.name + " vs " + cmpStk.name + "（双龙头同屏对照）"
+          : curStk.name + "（" + curStk.code + " · " + curStk.sector + "）";
+        document.getElementById("statusPalette").textContent = pal.name;
+
+        const hsRet = calcIntervalReturn(hs300, sIdx, eIdx);
+        const kcRet = calcIntervalReturn(kc50Idx, sIdx, eIdx);
+        const tStat = getTurnoverStats(sIdx, eIdx);
+
+        const secRanked = sectors.map(function (sec) {
+          return { name: sec.name, ret: calcIntervalReturn(sec, sIdx, eIdx) };
+        }).sort(function (a, b) { return b.ret - a.ret; });
+        const secTop = secRanked[0];
+        const secBot = secRanked[secRanked.length - 1];
+        const secGap = secTop.ret - secBot.ret;
+
+        const stkRanked = stocks.map(function (st) {
+          return { name: st.name, ret: calcIntervalReturn(st, sIdx, eIdx) };
+        }).sort(function (a, b) { return b.ret - a.ret; });
+        const stkTop = stkRanked[0];
+        const stkBot = stkRanked[stkRanked.length - 1];
+        const stkGap = stkTop.ret - stkBot.ret;
+
+        const isFull = sIdx === 0 && eIdx === totalDays - 1;
+        const rangeLabel = isFull ? "2024 全年（较2023年末）" : dates[sIdx].slice(5) + " 至 " + dates[eIdx].slice(5);
+
+        document.getElementById("kpiGrid").innerHTML =
+          '<div class="kpi-card">' +
+          '  <div class="kpi-label">沪深 300 · ' + rangeLabel + "</div>" +
+          '  <div class="kpi-value ' + VisKit.clsBySign(hsRet) + '">' + VisKit.fmtArrowPct(hsRet) + "</div>" +
+          '  <div class="kpi-sub">' +
+          (isFull
+            ? "9·24 前 " + VisKit.fmtArrowPct(hs300.retPre924) + " ｜ 9·24 后 " + VisKit.fmtArrowPct(hs300.retPost924)
+            : "同期科创 50：" + VisKit.fmtArrowPct(kcRet) + "（区间 " + dayCnt + " 日）") +
+          "  </div>" +
+          "</div>" +
+          '<div class="kpi-card">' +
+          '  <div class="kpi-label">两市日均成交额（' + rangeLabel + "）</div>" +
+          '  <div class="kpi-value">' + tStat.avg.toFixed(2) + ' <span style="font-size:13px;font-weight:500;">亿元</span></div>' +
+          '  <div class="kpi-sub">峰 ' + tStat.maxV.toFixed(0) + " 亿(" + tStat.maxDate.slice(5) + ") / 谷 " + tStat.minV.toFixed(0) + " 亿(" + tStat.minDate.slice(5) + ") · " + tStat.ratio.toFixed(2) + "x</div>" +
+          "</div>" +
+          '<div class="kpi-card">' +
+          '  <div class="kpi-label">12 组行业首尾极差</div>' +
+          '  <div class="kpi-value">' + secGap.toFixed(2) + ' <span style="font-size:13px;font-weight:500;">个百分点</span></div>' +
+          '  <div class="kpi-sub">首：<span class="' + VisKit.clsBySign(secTop.ret) + '">' + secTop.name + " " + VisKit.fmtPct(secTop.ret) + '</span> ｜ 尾：<span class="' + VisKit.clsBySign(secBot.ret) + '">' + secBot.name + " " + VisKit.fmtPct(secBot.ret) + "</span></div>" +
+          "</div>" +
+          '<div class="kpi-card">' +
+          '  <div class="kpi-label">18 代表龙头首尾极差</div>' +
+          '  <div class="kpi-value">' + stkGap.toFixed(2) + ' <span style="font-size:13px;font-weight:500;">个百分点</span></div>' +
+          '  <div class="kpi-sub">首：<span class="' + VisKit.clsBySign(stkTop.ret) + '">' + stkTop.name + " " + VisKit.fmtPct(stkTop.ret) + '</span> ｜ 尾：<span class="' + VisKit.clsBySign(stkBot.ret) + '">' + stkBot.name + " " + VisKit.fmtPct(stkBot.ret) + "</span></div>" +
+          "</div>";
+      }
+
+      // View 1: Stacked 2-Grid Index NAV + Market Turnover (R10, R11, R17, R20, R29)
+      function renderView1() {
+        const pal = VisKit.getPalette();
+        const ax = VisKit.getAxisStyle();
+        const sIdx = state.startIdx;
+        const eIdx = state.endIdx;
+
+        const tPre = getTurnoverStats(0, idxPre924End);
+        const tPost = getTurnoverStats(idx924, totalDays - 1);
+        document.getElementById("calloutView1").innerHTML =
+          "<strong>两个阶段的收益：</strong>" +
+          "截至 2024-09-23（较 2023-12-29 收盘；包含 9 月 23 日，176 个交易日），沪深 300 累跌 <strong>" + VisKit.fmtArrowPct(hs300.retPre924) +
+          "</strong>、科创 50 累跌 <strong>" + VisKit.fmtArrowPct(kc50Idx.retPre924) +
+          "</strong>，两市日均成交 <strong>" + tPre.avg.toFixed(0) + " 亿元</strong>；" +
+          "9·24 至年末（较 9 月 23 日收盘，66 个交易日），沪深 300 反弹 <strong>" + VisKit.fmtArrowPct(hs300.retPost924) +
+          "</strong>、科创 50 跃升 <strong>" + VisKit.fmtArrowPct(kc50Idx.retPost924) +
+          "</strong>，两市日均成交升至 <strong>" + tPost.avg.toFixed(0) + " 亿元</strong>（放大至前段的 " +
+          (tPost.avg / tPre.avg).toFixed(2) + " 倍）。" +
+          "<br>读图时请注意，折线从 1 月 2 日收盘的 100 起算，至 9 月 23 日为 " +
+          hs300.navSeries[DS.dates.indexOf("2024-09-23")].toFixed(2) + "（" +
+          VisKit.fmtPct(hs300.navSeries[DS.dates.indexOf("2024-09-23")] - 100) + "），与上文相比少计了 1 月 2 日当天的涨跌。";
+
+        const turnoverBarData = turnover.map(function (v, idx) {
+          const isPost = idx >= idx924;
+          const isPeak = idx === idxPeakDay;
+          return {
+            value: v,
+            itemStyle: {
+              color: isPeak ? pal.up : isPost ? pal.categorical[0] : "#94A3B8",
+              opacity: isPeak ? 0.95 : isPost ? 0.72 : 0.48,
+            },
+          };
+        });
+
+        chart1.setOption({
+          animationDuration: 320,
+          tooltip: {
+            trigger: "axis",
+            axisPointer: { type: "cross", link: [{ xAxisIndex: "all" }] },
+            backgroundColor: ax.tooltipBg,
+            borderColor: ax.tooltipBorder,
+            textStyle: { color: ax.tooltipText, fontSize: 12 },
+            formatter: function (params) {
+              if (!params || !params.length) return "";
+              const dStr = params[0].axisValue;
+              const dIdx = dates.indexOf(dStr);
+              const stageTag = dIdx >= idx924 ? "【9·24 政策后】" : "【9·24 政策前】";
+              let html = '<div style="font-weight:700;margin-bottom:4px;">' + dStr + " " + stageTag + "</div>";
+              params.forEach(function (p) {
+                if (p.seriesName === "两市总成交额") {
+                  html += "<div>" + p.marker + p.seriesName + "：<strong>" + Number(p.value).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " 亿元</strong></div>";
+                } else {
+                  const pctFromJan2 = Number(p.value) - 100;
+                  html += "<div>" + p.marker + p.seriesName + "：<strong>" + Number(p.value).toFixed(2) + "</strong>（较1/2 " + VisKit.fmtPct(pctFromJan2) + "）</div>";
+                }
+              });
+              return html;
+            },
+          },
+          legend: {
+            top: 4,
+            left: 12,
+            textStyle: { color: ax.textColor, fontSize: 12 },
+            data: ["沪深300（基准主线）", "科创50（高弹性代表）", "上证指数", "创业板指", "两市总成交额"],
+          },
+          axisPointer: { link: [{ xAxisIndex: "all" }] },
+          grid: [
+            { left: 66, right: 32, top: 64, height: "46%" },
+            { left: 66, right: 32, top: "64%", height: "21%" },
+          ],
+          xAxis: [
+            {
+              type: "category",
+              gridIndex: 0,
+              data: dates,
+              boundaryGap: false,
+              axisLine: { lineStyle: { color: ax.lineColor } },
+              axisLabel: { show: false },
+            },
+            {
+              type: "category",
+              gridIndex: 1,
+              data: dates,
+              boundaryGap: true,
+              axisLine: { lineStyle: { color: ax.lineColor } },
+              axisLabel: { color: ax.subTextColor, fontSize: 11 },
+            },
+          ],
+          yAxis: [
+            {
+              type: "value",
+              gridIndex: 0,
+              name: "同基点净值（1/2=100，非零起点）",
+              nameTextStyle: { color: ax.subTextColor, fontSize: 11, padding: [0, 0, 0, 56] },
+              scale: true,
+              axisLabel: { color: ax.subTextColor, fontSize: 11 },
+              splitLine: { lineStyle: { color: ax.splitLineColor } },
+            },
+            {
+              type: "value",
+              gridIndex: 1,
+              name: "成交额（亿元，零基线）",
+              nameTextStyle: { color: ax.subTextColor, fontSize: 11, padding: [0, 0, 0, 26] },
+              min: 0,
+              splitNumber: 3,
+              axisLabel: {
+                color: ax.subTextColor,
+                fontSize: 11,
+                formatter: function (v) { return v >= 10000 ? (v / 10000).toFixed(1) + "万亿" : v; },
+              },
+              splitLine: { lineStyle: { color: ax.splitLineColor } },
+            },
+          ],
+          dataZoom: [
+            {
+              type: "inside",
+              xAxisIndex: [0, 1],
+              startValue: sIdx,
+              endValue: eIdx,
+            },
+            {
+              type: "slider",
+              xAxisIndex: [0, 1],
+              bottom: 6,
+              height: 22,
+              startValue: sIdx,
+              endValue: eIdx,
+              borderColor: ax.lineColor,
+              fillerColor: "rgba(37, 99, 235, 0.14)",
+              handleStyle: { color: "#2563EB" },
+              textStyle: { color: ax.subTextColor, fontSize: 11 },
+            },
+          ],
+          series: [
+            {
+              name: "沪深300（基准主线）",
+              type: "line",
+              xAxisIndex: 0,
+              yAxisIndex: 0,
+              data: hs300.navSeries,
+              showSymbol: false,
+              lineStyle: { width: 2.8, color: pal.up },
+              itemStyle: { color: pal.up },
+              z: 5,
+              markLine: {
+                silent: true,
+                symbol: "none",
+                data: [
+                  {
+                    yAxis: 100,
+                    lineStyle: { type: "dotted", color: "#94A3B8", width: 1 },
+                    label: { formatter: "基准 100", position: "insideEndTop", color: ax.subTextColor, fontSize: 10.5 },
+                  },
+                  {
+                    xAxis: "2024-09-24",
+                    lineStyle: { type: "dashed", color: "#0F172A", width: 1.5 },
+                    label: {
+                      formatter: "9·24 政策节点\n截至9/23较上年末 " + VisKit.fmtPct(hs300.retPre924),
+                      position: "insideEndTop",
+                      color: "#0F172A",
+                      backgroundColor: "rgba(255,255,255,0.9)",
+                      padding: [3, 6],
+                      borderRadius: 4,
+                      fontSize: 11,
+                      fontWeight: 600,
+                    },
+                  },
+                ],
+              },
+              markArea: {
+                silent: true,
+                itemStyle: { color: "rgba(37, 99, 235, 0.05)" },
+                data: [
+                  [
+                    { xAxis: "2024-09-24", name: "9·24 后放量窗口" },
+                    { xAxis: dates[totalDays - 1] },
+                  ],
+                ],
+                label: { position: "insideTopRight", color: "#2563EB", fontSize: 11, fontWeight: 600 },
+              },
+            },
+            {
+              name: "科创50（高弹性代表）",
+              type: "line",
+              xAxisIndex: 0,
+              yAxisIndex: 0,
+              data: kc50Idx.navSeries,
+              showSymbol: false,
+              lineStyle: { width: 2.1, color: pal.categorical[0] },
+              itemStyle: { color: pal.categorical[0] },
+              z: 4,
+            },
+            {
+              name: "上证指数",
+              type: "line",
+              xAxisIndex: 0,
+              yAxisIndex: 0,
+              data: shIdx.navSeries,
+              showSymbol: false,
+              lineStyle: { width: 1.3, type: "dashed", color: "#64748B" },
+              itemStyle: { color: "#64748B" },
+              z: 2,
+            },
+            {
+              name: "创业板指",
+              type: "line",
+              xAxisIndex: 0,
+              yAxisIndex: 0,
+              data: cybIdx.navSeries,
+              showSymbol: false,
+              lineStyle: { width: 1.3, type: "dotted", color: pal.categorical[2] },
+              itemStyle: { color: pal.categorical[2] },
+              z: 2,
+            },
+            {
+              name: "两市总成交额",
+              type: "bar",
+              xAxisIndex: 1,
+              yAxisIndex: 1,
+              data: turnoverBarData,
+              barMaxWidth: 6,
+              markPoint: {
+                symbolSize: 38,
+                label: { fontSize: 10.5, fontWeight: 600 },
+                data: [
+                  {
+                    name: "年内峰值",
+                    coord: [DS.market.peakTurnoverDay.date, DS.market.peakTurnoverDay.amountYi],
+                    value: "峰值 3.45万亿",
+                    symbol: "pin",
+                    symbolSize: 44,
+                    itemStyle: { color: pal.up },
+                    label: { show: true, formatter: "10/08 峰\n34,519亿", position: "left", color: pal.up, backgroundColor: "rgba(255,255,255,0.92)", padding: [2, 5], borderRadius: 4 },
+                  },
+                  {
+                    name: "年内谷值",
+                    coord: [DS.market.minTurnoverDay.date, DS.market.minTurnoverDay.amountYi],
+                    value: "地量 4,773亿",
+                    symbol: "circle",
+                    symbolSize: 8,
+                    itemStyle: { color: pal.down },
+                    label: { show: true, formatter: "08/13 谷 4,773亿", position: "top", color: pal.down, backgroundColor: "rgba(255,255,255,0.92)", padding: [2, 5], borderRadius: 4 },
+                  },
+                ],
+              },
+            },
+          ],
+        }, true);
+
+        updateAlt1();
+      }
+
+      function updateAlt1() {
+        const sIdx = state.startIdx;
+        const eIdx = state.endIdx;
+        const curStat = getTurnoverStats(sIdx, eIdx);
+        VisKit.renderAltSummary("#alt1", "视图 1（指数与两市成交额）", [
+          "当前观察区间：" + dates[sIdx] + " 至 " + dates[eIdx] + "（共 " + curStat.count + " 个交易日）。",
+          "沪深 300 区间涨跌 " + VisKit.fmtArrowPct(calcIntervalReturn(hs300, sIdx, eIdx)) +
+            "（2024 全年 " + VisKit.fmtArrowPct(hs300.retPrevYear) + "，9·24 前 " + VisKit.fmtArrowPct(hs300.retPre924) + "，9·24 后 " + VisKit.fmtArrowPct(hs300.retPost924) + "）。",
+          "科创 50 区间涨跌 " + VisKit.fmtArrowPct(calcIntervalReturn(kc50Idx, sIdx, eIdx)) +
+            "（9·24 前 " + VisKit.fmtArrowPct(kc50Idx.retPre924) + "，9·24 后 " + VisKit.fmtArrowPct(kc50Idx.retPost924) + "，阶段反转幅度在宽基中居首）。",
+          "当前区间两市日均成交额 " + curStat.avg.toFixed(2) + " 亿元；区间最高 " + curStat.maxV.toFixed(2) + " 亿元（" + curStat.maxDate + "），最低 " + curStat.minV.toFixed(2) + " 亿元（" + curStat.minDate + "）。",
+        ]);
+      }
+
+      // View 2: 12 Mutually Exclusive Sectors Dumbbell Chart (R06, R12, R13, R14, R21, R24)
+      function renderView2() {
+        const pal = VisKit.getPalette();
+        const ax = VisKit.getAxisStyle();
+
+        const sorted = sectors.slice().sort(function (a, b) {
+          if (state.sectorSort === "swing") {
+            return (a.retPost924 - a.retPre924) - (b.retPost924 - b.retPre924);
+          }
+          return a[state.sectorSort] - b[state.sectorSort];
+        });
+
+        const yNames = sorted.map(function (s) { return s.name; });
+        const customRows = sorted.map(function (s, idx) {
+          return [idx, s.retPre924, s.retPost924, s.retPrevYear, s.name];
+        });
+        const prePoints = sorted.map(function (s, idx) {
+          const dim = state.selectedSector !== "ALL" && state.selectedSector !== s.name;
+          return {
+            value: [s.retPre924, idx],
+            sector: s,
+            itemStyle: {
+              color: "#ffffff",
+              borderColor: s.retPre924 >= 0 ? pal.up : pal.down,
+              borderWidth: dim ? 1.5 : 2.5,
+              opacity: dim ? 0.28 : 1,
+            },
+          };
+        });
+        const postPoints = sorted.map(function (s, idx) {
+          const dim = state.selectedSector !== "ALL" && state.selectedSector !== s.name;
+          return {
+            value: [s.retPost924, idx],
+            sector: s,
+            itemStyle: {
+              color: s.retPost924 >= 0 ? pal.up : pal.down,
+              borderColor: state.selectedSector === s.name ? "#0F172A" : "#ffffff",
+              borderWidth: state.selectedSector === s.name ? 2.2 : 1.2,
+              opacity: dim ? 0.28 : 1,
+            },
+          };
+        });
+        const annualAnchor = sorted.map(function (s, idx) {
+          const dim = state.selectedSector !== "ALL" && state.selectedSector !== s.name;
+          return {
+            value: [55, idx],
+            sector: s,
+            label: {
+              show: true,
+              position: "right",
+              distance: 4,
+              formatter: "全年 " + VisKit.fmtArrowPct(s.retPrevYear, 1),
+              color: dim ? "#94A3B8" : s.retPrevYear >= 0 ? pal.up : pal.down,
+              fontSize: 11,
+              fontWeight: state.selectedSector === s.name ? 700 : 600,
+              fontFamily: "ui-monospace, Consolas, monospace",
+            },
+          };
+        });
+
+        chart2.setOption({
+          animationDuration: 280,
+          tooltip: {
+            trigger: "axis",
+            axisPointer: { type: "shadow" },
+            backgroundColor: ax.tooltipBg,
+            borderColor: ax.tooltipBorder,
+            textStyle: { color: ax.tooltipText, fontSize: 12 },
+            formatter: function (params) {
+              if (!params || !params.length) return "";
+              const idx = params[0].dataIndex;
+              const s = sorted[idx];
+              const swing = s.retPost924 - s.retPre924;
+              return (
+                '<div style="font-weight:700;margin-bottom:4px;">' + s.name + "（" + s.code + "）</div>" +
+                "<div>9·24 前（截至 9/23，较上年末）：<strong>" + VisKit.fmtArrowPct(s.retPre924) + "</strong></div>" +
+                "<div>9·24 后（9/24–年末，较 9/23 收盘）：<strong>" + VisKit.fmtArrowPct(s.retPost924) + "</strong></div>" +
+                "<div>两阶段差值（后减前）：<strong>" + (swing >= 0 ? "+" : "") + swing.toFixed(2) + " 个百分点</strong></div>" +
+                "<div>2024 全年（自然年）：<strong>" + VisKit.fmtArrowPct(s.retPrevYear) + "</strong></div>" +
+                "<div>行业总市值快照：" + s.totalMcapYi.toLocaleString("zh-CN") + " 亿元</div>" +
+                '<div style="color:#64748B;margin-top:4px;font-size:11px;">点击该行可联动筛选对应行业龙头</div>'
+              );
+            },
+          },
+          legend: {
+            top: 2,
+            left: 10,
+            textStyle: { color: ax.textColor, fontSize: 11.5 },
+            data: ["9·24 前（空心菱形）", "9·24 后（实心圆点）"],
+          },
+          grid: { left: 108, right: 128, top: 36, bottom: 38 },
+          xAxis: {
+            type: "value",
+            name: "阶段涨跌幅（%）",
+            nameLocation: "middle",
+            nameGap: 24,
+            nameTextStyle: { color: ax.subTextColor, fontSize: 11 },
+            min: -32,
+            max: 55,
+            axisLabel: { color: ax.subTextColor, fontSize: 11, formatter: "{value}%" },
+            splitLine: { lineStyle: { color: ax.splitLineColor } },
+          },
+          yAxis: {
+            type: "category",
+            data: yNames,
+            axisLine: { lineStyle: { color: ax.lineColor } },
+            axisLabel: {
+              formatter: function (val) {
+                if (state.selectedSector === val) return "{sel|" + val + "}";
+                if (state.selectedSector !== "ALL") return "{dim|" + val + "}";
+                return "{norm|" + val + "}";
+              },
+              rich: {
+                sel: { color: "#0F172A", fontWeight: 700, fontSize: 11.5 },
+                dim: { color: "#94A3B8", fontWeight: 400, fontSize: 11.5 },
+                norm: { color: ax.textColor, fontWeight: 500, fontSize: 11.5 },
+              },
+            },
+          },
+          series: [
+            {
+              name: "阶段位移连线",
+              type: "custom",
+              silent: false,
+              renderItem: function (params, api) {
+                const yIndex = api.value(0);
+                const xPre = api.coord([api.value(1), yIndex]);
+                const xPost = api.coord([api.value(2), yIndex]);
+                const secName = sorted[yIndex].name;
+                const dim = state.selectedSector !== "ALL" && state.selectedSector !== secName;
+                const improved = api.value(2) >= api.value(1);
+                return {
+                  type: "line",
+                  shape: { x1: xPre[0], y1: xPre[1], x2: xPost[0], y2: xPost[1] },
+                  style: {
+                    stroke: improved ? pal.up : pal.down,
+                    lineWidth: state.selectedSector === secName ? 4.2 : 2.6,
+                    opacity: dim ? 0.2 : 0.65,
+                  },
+                };
+              },
+              data: customRows,
+              z: 2,
+              markLine: {
+                silent: true,
+                symbol: "none",
+                data: [{ xAxis: 0, lineStyle: { color: "#0F172A", width: 1.4, type: "dashed" }, label: { formatter: "0% 盈亏线", color: "#0F172A", fontSize: 10.5 } }],
+              },
+            },
+            {
+              name: "9·24 前（空心菱形）",
+              type: "scatter",
+              symbol: "diamond",
+              symbolSize: 10,
+              data: prePoints,
+              z: 4,
+            },
+            {
+              name: "9·24 后（实心圆点）",
+              type: "scatter",
+              symbol: "circle",
+              symbolSize: 10,
+              data: postPoints,
+              z: 5,
+            },
+            {
+              name: "全年标签",
+              type: "scatter",
+              symbolSize: 0,
+              silent: true,
+              data: annualAnchor,
+              z: 3,
+            },
+          ],
+        }, true);
+
+        const topAnnual = sectors.slice().sort(function (a, b) { return b.retPrevYear - a.retPrevYear; });
+        const topSwing = sectors.slice().sort(function (a, b) { return (b.retPost924 - b.retPre924) - (a.retPost924 - a.retPre924); })[0];
+        const prePos = sectors.filter(function (s) { return s.retPre924 > 0; }).map(function (s) { return s.name + "(" + VisKit.fmtPct(s.retPre924) + ")"; });
+        const fullNeg = sectors.filter(function (s) { return s.retPrevYear < 0; }).map(function (s) { return s.name + "(" + VisKit.fmtPct(s.retPrevYear) + ")"; });
+        VisKit.renderAltSummary("#alt2", "视图 2（12 组行业 9·24 前后反转哑铃图）", [
+          "9·24 之前仅 2 个行业累计上涨：" + prePos.join("、") + "，其余 10 个行业均处于负收益区间。",
+          "9·24 之后全部 12 组行业实现阶段反弹，其中阶段反转跨度最大为 " + topSwing.name + "（从 " + VisKit.fmtPct(topSwing.retPre924) + " 跃升至 " + VisKit.fmtPct(topSwing.retPost924) + "，两段相差 +" + (topSwing.retPost924 - topSwing.retPre924).toFixed(2) + " 个百分点）。",
+          "2024 全年涨幅前三：" + topAnnual.slice(0, 3).map(function (s) { return s.name + " " + VisKit.fmtArrowPct(s.retPrevYear); }).join("、") + "。",
+          "2024 全年仍收跌的 3 个行业：" + fullNeg.join("、") + "；12 组行业全年首尾极差 " + (topAnnual[0].retPrevYear - topAnnual[topAnnual.length - 1].retPrevYear).toFixed(2) + " 个百分点。",
+        ]);
+      }
+
+      // View 3: 18 Stocks 4-Quadrant Scatter (Pre-9·24 vs Post-9·24) with Break-Even Curve (R05, R07, R08, R11, R15, R29)
+      function renderView3() {
+        const pal = VisKit.getPalette();
+        const ax = VisKit.getAxisStyle();
+        const grpColor = getGroupColorMap(pal);
+
+        // Smooth break-even curve: (1 + x/100)*(1 + y/100) = 1 => y = 100*(1/(1+x/100) - 1)
+        const breakEvenPts = [];
+        for (let x = -32; x <= 44; x += 2) {
+          const y = 100 * (1 / (1 + x / 100) - 1);
+          if (y >= -20 && y <= 155) {
+            breakEvenPts.push([x, Number(y.toFixed(2))]);
+          }
+        }
+
+        const cmpStk3 = getCompareStock();
+        const seriesList = GROUP_ORDER.map(function (grp) {
+          const items = stocks.filter(function (s) { return s.group === grp; }).map(function (st) {
+            const isSel = st.name === state.selectedStock;
+            const isCmp = cmpStk3 && st.name === cmpStk3.name;
+            const inSec = state.selectedSector === "ALL" || st.sector === state.selectedSector;
+            const isHero = HERO_STOCKS.indexOf(st.name) !== -1;
+            const showLbl = isSel || isCmp || isHero || (state.selectedSector !== "ALL" && inSec);
+            let lblPos = "top";
+            if (st.name === "贵州茅台") lblPos = "bottom";
+            if (st.name === "迈瑞医疗") lblPos = "right";
+            if (st.name === "比亚迪") lblPos = "top";
+            if (st.name === "东方财富") lblPos = "right";
+            if (st.name === "中芯国际") lblPos = "right";
+            return {
+              name: st.name,
+              value: [st.retPre924, st.retPost924, st.retPrevYear, st.sector, st.code],
+              symbolSize: isSel ? 17 : isCmp ? 16 : isHero ? 13 : 10,
+              itemStyle: {
+                color: grpColor[grp],
+                opacity: inSec || isSel || isCmp ? (isSel || isCmp ? 1 : 0.88) : 0.16,
+                borderColor: isSel ? "#0F172A" : isCmp ? "#7C3AED" : "#ffffff",
+                borderWidth: isSel || isCmp ? 2.6 : 1.2,
+              },
+              label: {
+                show: showLbl,
+                position: lblPos,
+                distance: 5,
+                formatter: isSel || isCmp || isHero
+                  ? st.name + " (" + VisKit.fmtPct(st.retPrevYear, 1) + ")"
+                  : st.name,
+                fontSize: isSel || isCmp ? 11.5 : 10.5,
+                fontWeight: isSel || isCmp || isHero ? 700 : 500,
+                color: inSec || isSel || isCmp ? "#0F172A" : "#94A3B8",
+                backgroundColor: isSel || isCmp ? "rgba(255,255,255,0.92)" : "transparent",
+                padding: isSel || isCmp ? [2, 4] : 0,
+                borderRadius: 3,
+              },
+            };
+          });
+          return {
+            name: grp,
+            type: "scatter",
+            data: items,
+            emphasis: { scale: 1.25 },
+            z: 5,
+          };
+        });
+
+        seriesList.push({
+          name: "全年 0% 盈亏平衡线",
+          type: "line",
+          showSymbol: false,
+          silent: true,
+          smooth: true,
+          data: breakEvenPts,
+          lineStyle: { color: "#64748B", width: 1.4, type: "dashed" },
+          endLabel: {
+            show: true,
+            formatter: "全年 0% 平衡线",
+            color: "#64748B",
+            fontSize: 10.5,
+          },
+          z: 2,
+          markLine: {
+            silent: true,
+            symbol: "none",
+            lineStyle: { color: "#94A3B8", width: 1.1, type: "dotted" },
+            data: [
+              { xAxis: 0, label: { formatter: "9·24前 = 0%", position: "insideEndTop", color: ax.subTextColor, fontSize: 10 } },
+              { yAxis: 0, label: { formatter: "9·24后 = 0%", position: "insideEndTop", color: ax.subTextColor, fontSize: 10 } },
+            ],
+          },
+        });
+
+        chart3.setOption({
+          animationDuration: 280,
+          tooltip: {
+            trigger: "item",
+            backgroundColor: ax.tooltipBg,
+            borderColor: ax.tooltipBorder,
+            textStyle: { color: ax.tooltipText, fontSize: 12 },
+            formatter: function (p) {
+              if (!p.value || p.value.length < 5) return "";
+              return (
+                '<div style="font-weight:700;margin-bottom:4px;">' + p.name + "（" + p.value[4] + "）</div>" +
+                "<div>所属行业：" + p.value[3] + "（" + p.seriesName + "）</div>" +
+                "<div>9·24 前累计：<strong>" + VisKit.fmtArrowPct(p.value[0]) + "</strong></div>" +
+                "<div>9·24 后累计：<strong>" + VisKit.fmtArrowPct(p.value[1]) + "</strong></div>" +
+                "<div>2024 全年累计：<strong>" + VisKit.fmtArrowPct(p.value[2]) + "</strong></div>" +
+                '<div style="color:#64748B;margin-top:4px;font-size:11px;">点击圆点在下方展开相对沪深 300 走势</div>'
+              );
+            },
+          },
+          legend: {
+            top: 2,
+            left: 8,
+            textStyle: { color: ax.textColor, fontSize: 11 },
+            data: GROUP_ORDER.concat(["全年 0% 盈亏平衡线"]),
+          },
+          grid: { left: 56, right: 32, top: 44, bottom: 44 },
+          xAxis: {
+            type: "value",
+            name: "9·24 前涨跌幅（%）",
+            nameLocation: "middle",
+            nameGap: 26,
+            nameTextStyle: { color: ax.subTextColor, fontSize: 11 },
+            min: -34,
+            max: 45,
+            axisLabel: { color: ax.subTextColor, fontSize: 11, formatter: "{value}%" },
+            splitLine: { lineStyle: { color: ax.splitLineColor } },
+          },
+          yAxis: {
+            type: "value",
+            name: "9·24 后涨跌幅（%）",
+            nameTextStyle: { color: ax.subTextColor, fontSize: 11, padding: [0, 0, 0, 28] },
+            min: -18,
+            max: 158,
+            axisLabel: { color: ax.subTextColor, fontSize: 11, formatter: "{value}%" },
+            splitLine: { lineStyle: { color: ax.splitLineColor } },
+          },
+          graphic: [
+            { type: "text", left: 66, top: 54, style: { text: "左上：9·24 后反转跃升\n(虚线以上全年转正，以下未回本)", fill: "#64748B", fontSize: 10.5, lineHeight: 15 } },
+            { type: "text", right: 38, top: 54, style: { text: "右上：全年双段领跑", fill: "#64748B", fontSize: 10.5 } },
+            { type: "text", right: 38, bottom: 58, style: { text: "右下：先扬后抑", fill: "#64748B", fontSize: 10.5 } },
+          ],
+          series: seriesList,
+        }, true);
+
+        const qBothUp = stocks.filter(function (s) { return s.retPre924 > 0 && s.retPost924 > 0; });
+        const qReversalPos = stocks.filter(function (s) { return s.retPre924 < 0 && s.retPost924 > 0 && s.retPrevYear >= 0; });
+        const qReversalNeg = stocks.filter(function (s) { return s.retPre924 < 0 && s.retPost924 > 0 && s.retPrevYear < 0; });
+        const qPreUpPostDown = stocks.filter(function (s) { return s.retPre924 > 0 && s.retPost924 < 0; });
+        VisKit.renderAltSummary("#alt3", "视图 3（18 龙头四象限分化散点图）", [
+          "双段领跑（前涨+后涨）共 " + qBothUp.length + " 只：含比亚迪（前 +29.03%、后 +13.34%）、宁德时代、招商银行、美的集团、工业富联等。",
+          "绝地反转且全年翻红（前跌+后涨、位于平衡线之上）共 " + qReversalPos.length + " 只：代表为东方财富（前 -23.63% → 后 +142.76%）、中芯国际（前 -18.09% → 后 +117.87%）、中信证券、长城汽车、五粮液。",
+          "反弹但全年未回本（位于平衡线之下）共 " + qReversalNeg.length + " 只：" + qReversalNeg.map(function (s) { return s.name + "（前 " + VisKit.fmtPct(s.retPre924) + "、后 " + VisKit.fmtPct(s.retPost924) + "、全年 " + VisKit.fmtPct(s.retPrevYear) + "）"; }).join("；") + "。",
+          "先扬后抑（前涨+后跌）共 " + qPreUpPostDown.length + " 只：" + qPreUpPostDown.map(function (s) { return s.name + "（前 " + VisKit.fmtPct(s.retPre924) + "、后 " + VisKit.fmtPct(s.retPost924) + "）"; }).join("、") + "。",
+        ]);
+      }
+
+      function calcMedian(arr) {
+        if (!arr || !arr.length) return 0;
+        const s = arr.slice().sort(function (a, b) { return a - b; });
+        const mid = Math.floor(s.length / 2);
+        const res = s.length % 2 === 1 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+        return Number(res.toFixed(2));
+      }
+
+      // View 4: 18 Stocks Diverging Horizontal Bar Chart with Dynamic HS300 & Median Reference Lines (R06, R12, R13, R14, R17, R21, R29)
+      function renderView4() {
+        const pal = VisKit.getPalette();
+        const ax = VisKit.getAxisStyle();
+        const cbOn = VisKit.isColorblind();
+        const hsLineColor = cbOn ? "#0F172A" : "#2563EB";
+        const medLineColor = "#9333EA";
+
+        function getModeVal(item) {
+          return state.barMode === "brushed"
+            ? calcIntervalReturn(item, state.startIdx, state.endIdx)
+            : item[state.barMode];
+        }
+
+        const hsBench = getModeVal(hs300);
+        const allPoolRows = stocks.map(function (st) {
+          return { stock: st, val: getModeVal(st) };
+        }).sort(function (a, b) { return a.val - b.val; });
+        const allPoolVals = allPoolRows.map(function (r) { return r.val; });
+        const poolMedian = calcMedian(allPoolVals);
+        const poolBeatCnt = allPoolRows.filter(function (r) { return r.val > hsBench; }).length;
+        const poolMissCnt = allPoolRows.length - poolBeatCnt;
+        const poolSpread = allPoolRows[allPoolRows.length - 1].val - allPoolRows[0].val;
+
+        const rows = state.selectedSector === "ALL"
+          ? allPoolRows.slice()
+          : allPoolRows.filter(function (r) { return r.stock.sector === state.selectedSector; });
+
+        const curBeatCnt = rows.filter(function (r) { return r.val > hsBench; }).length;
+        const curMissCnt = rows.length - curBeatCnt;
+        const curSpread = rows.length > 1 ? rows[rows.length - 1].val - rows[0].val : 0;
+
+        const modeLabelMap = {
+          retPrevYear: "2024 全年自然年涨跌幅（较 2023-12-29）",
+          retPre924: "9·24 之前累计涨跌幅（至 2024-09-23）",
+          retPost924: "9·24 之后累计涨跌幅（2024-09-24 至年末）",
+          brushed: "视图 1 刷选区间涨跌幅（" + dates[state.startIdx] + " 至 " + dates[state.endIdx] + "）",
+        };
+        document.getElementById("subView4").textContent =
+          "当前口径：" + modeLabelMap[state.barMode] + "｜严格从 0% 基线出发（R17），叠加沪深 300 基准与 18 龙头池中位数参考线";
+
+        const scopeNote = state.selectedSector === "ALL"
+          ? "18 只龙头中 <strong>" + poolBeatCnt + " 只跑赢沪深 300</strong>（" + VisKit.fmtPct(hsBench) + "）、<strong>" + poolMissCnt + " 只跑输</strong>"
+          : "当前行业（" + state.selectedSector + "，" + rows.length + " 只）中 <strong>" + curBeatCnt + " 只跑赢沪深 300</strong>、<strong>" + curMissCnt + " 只跑输</strong>（全池 18 只：" + poolBeatCnt + " 赢 / " + poolMissCnt + " 输）";
+
+        document.getElementById("calloutView4").innerHTML =
+          "<strong>基准对照摘要：</strong>" + scopeNote +
+          "；18 只龙头池同期中位数 <strong>" + VisKit.fmtArrowPct(poolMedian) + "</strong>；" +
+          (state.selectedSector === "ALL"
+            ? "首尾极差 <strong>" + poolSpread.toFixed(2) + " 个百分点</strong>（" + allPoolRows[allPoolRows.length - 1].stock.name + " vs " + allPoolRows[0].stock.name + "）。"
+            : "当前行业极差 <strong>" + curSpread.toFixed(2) + " 个百分点</strong>（全池极差 " + poolSpread.toFixed(2) + " 个百分点）。") +
+          '<div style="margin-top:4px;font-size:11.5px;color:var(--text-subtle);">' +
+          '参考线图例：<span style="color:' + hsLineColor + ';font-weight:700;">— — 沪深 300 同期基准（' + VisKit.fmtPct(hsBench) + "）</span>" +
+          ' ｜ <span style="color:' + medLineColor + ';font-weight:700;">· · · 18 龙头池中位数（' + VisKit.fmtPct(poolMedian) + "）</span>" +
+          "</div>";
+
+        const yLabels = rows.map(function (r) { return r.stock.name; });
+        const cmpStk4 = getCompareStock();
+        const barData = rows.map(function (r) {
+          const isSel = r.stock.name === state.selectedStock;
+          const isCmp = cmpStk4 && r.stock.name === cmpStk4.name;
+          const isUp = r.val >= 0;
+          return {
+            value: r.val,
+            stock: r.stock,
+            itemStyle: {
+              color: isUp ? pal.up : pal.down,
+              opacity: isSel || isCmp ? 1 : 0.82,
+              borderColor: isSel ? "#0F172A" : isCmp ? "#7C3AED" : "transparent",
+              borderWidth: isSel || isCmp ? 2 : 0,
+              borderRadius: isUp ? [0, 4, 4, 0] : [4, 0, 0, 4],
+            },
+            label: {
+              show: true,
+              position: isUp ? "right" : "left",
+              distance: 6,
+              formatter: VisKit.fmtArrowPct(r.val, 2),
+              color: isSel ? "#0F172A" : isCmp ? "#7C3AED" : (isUp ? pal.up : pal.down),
+              fontSize: 11,
+              fontWeight: isSel || isCmp ? 700 : 600,
+              fontFamily: "ui-monospace, Consolas, monospace",
+            },
+          };
+        });
+
+        const minDataVal = rows.length ? rows[0].val : 0;
+        const maxDataVal = rows.length ? rows[rows.length - 1].val : 0;
+        const xAxisMin = Math.floor(Math.min(0, minDataVal, hsBench, poolMedian) / 10) * 10 - (Math.min(0, minDataVal, hsBench, poolMedian) < 0 ? 10 : 0);
+        const xAxisMax = Math.ceil(Math.max(0, maxDataVal, hsBench, poolMedian) / 10) * 10 + 15;
+
+        chart4.setOption({
+          animationDuration: 280,
+          tooltip: {
+            trigger: "axis",
+            axisPointer: { type: "shadow" },
+            backgroundColor: ax.tooltipBg,
+            borderColor: ax.tooltipBorder,
+            textStyle: { color: ax.tooltipText, fontSize: 12 },
+            formatter: function (params) {
+              if (!params || !params.length) return "";
+              const r = rows[params[0].dataIndex];
+              const st = r.stock;
+              const diffHs = r.val - hsBench;
+              const diffMed = r.val - poolMedian;
+              const relTag = diffHs > 0 ? "跑赢沪深 300" : "跑输沪深 300";
+              return (
+                '<div style="font-weight:700;margin-bottom:4px;">' + st.name + "（" + st.code + " · " + st.sector + "）</div>" +
+                "<div>当前口径涨跌：<strong>" + VisKit.fmtArrowPct(r.val) + "</strong></div>" +
+                "<div>较沪深 300 基准（" + VisKit.fmtPct(hsBench) + "）：<strong>" + (diffHs >= 0 ? "+" : "") + diffHs.toFixed(2) + " 个百分点（" + relTag + "）</strong></div>" +
+                "<div>较 18 龙头中位数（" + VisKit.fmtPct(poolMedian) + "）：" + (diffMed >= 0 ? "+" : "") + diffMed.toFixed(2) + " 个百分点</div>" +
+                "<div>2024 全年：" + VisKit.fmtArrowPct(st.retPrevYear) + " ｜ 9·24 前：" + VisKit.fmtArrowPct(st.retPre924) + " ｜ 9·24 后：" + VisKit.fmtArrowPct(st.retPost924) + "</div>" +
+                "<div>年内最大回撤：" + VisKit.fmtPct(st.maxDrawdown) + "（" + st.maxDdPeakDate + " → " + st.maxDdTroughDate + "）</div>" +
+                '<div style="color:#64748B;margin-top:4px;font-size:11px;">点击此条形加载右侧对比走势</div>'
+              );
+            },
+          },
+          grid: { left: 84, right: 92, top: 58, bottom: 38 },
+          xAxis: {
+            type: "value",
+            name: "涨跌幅（%，零基线对齐）",
+            nameLocation: "middle",
+            nameGap: 24,
+            nameTextStyle: { color: ax.subTextColor, fontSize: 11 },
+            min: xAxisMin,
+            max: xAxisMax,
+            axisLabel: { color: ax.subTextColor, fontSize: 11, formatter: "{value}%" },
+            splitLine: { lineStyle: { color: ax.splitLineColor } },
+          },
+          yAxis: {
+            type: "category",
+            data: yLabels,
+            axisLine: { lineStyle: { color: ax.lineColor } },
+            axisLabel: {
+              formatter: function (val) {
+                return val === state.selectedStock ? "{sel|" + val + "}" : "{norm|" + val + "}";
+              },
+              rich: {
+                sel: { color: "#0F172A", fontWeight: 700, fontSize: 11.5 },
+                norm: { color: ax.textColor, fontWeight: 500, fontSize: 11.5 },
+              },
+            },
+          },
+          series: [
+            {
+              name: "涨跌幅",
+              type: "bar",
+              barMaxWidth: 18,
+              data: barData,
+              markLine: {
+                silent: true,
+                symbol: "none",
+                data: [
+                  {
+                    xAxis: 0,
+                    lineStyle: { color: "#475569", width: 1.3, type: "solid" },
+                    label: { show: false },
+                  },
+                  {
+                    name: "沪深300同期基准",
+                    xAxis: hsBench,
+                    lineStyle: { color: hsLineColor, width: 1.8, type: "dashed" },
+                    label: {
+                      show: true,
+                      position: "end",
+                      distance: 26,
+                      formatter: "沪深300基准 " + VisKit.fmtPct(hsBench),
+                      color: hsLineColor,
+                      backgroundColor: "rgba(255,255,255,0.95)",
+                      borderColor: hsLineColor,
+                      borderWidth: 1,
+                      borderRadius: 4,
+                      padding: [2, 6],
+                      fontSize: 10.5,
+                      fontWeight: 700,
+                    },
+                  },
+                  {
+                    name: "18龙头池中位数",
+                    xAxis: poolMedian,
+                    lineStyle: { color: medLineColor, width: 1.8, type: "dotted" },
+                    label: {
+                      show: true,
+                      position: "end",
+                      distance: 4,
+                      formatter: "18龙头中位数 " + VisKit.fmtPct(poolMedian),
+                      color: medLineColor,
+                      backgroundColor: "rgba(255,255,255,0.95)",
+                      borderColor: medLineColor,
+                      borderWidth: 1,
+                      borderRadius: 4,
+                      padding: [2, 6],
+                      fontSize: 10.5,
+                      fontWeight: 700,
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        }, true);
+
+        const descRows = rows.slice().reverse();
+        const upCnt = descRows.filter(function (r) { return r.val > 0; }).length;
+        const downCnt = descRows.filter(function (r) { return r.val < 0; }).length;
+        VisKit.renderAltSummary("#alt4", "视图 4（18 龙头涨跌幅排序条形图与基准对照）", [
+          "当前样本数：" + descRows.length + " 只（上涨 " + upCnt + " 只，下跌 " + downCnt + " 只）；统计口径：" + modeLabelMap[state.barMode] + "。",
+          "基准对照：同期沪深 300 涨跌 " + VisKit.fmtArrowPct(hsBench) + "，18 只龙头池中位数 " + VisKit.fmtArrowPct(poolMedian) +
+            "；当前展示样本中 " + curBeatCnt + " 只跑赢沪深 300、" + curMissCnt + " 只跑输（全池 18 只为 " + poolBeatCnt + " 只跑赢 / " + poolMissCnt + " 只跑输）。",
+          "排名前三：" + descRows.slice(0, 3).map(function (r) { return r.stock.name + " " + VisKit.fmtArrowPct(r.val); }).join("、") + "。",
+          "排名末位：" + descRows.slice(-3).reverse().map(function (r) { return r.stock.name + " " + VisKit.fmtArrowPct(r.val); }).join("、") + "；当前首尾极差 " + curSpread.toFixed(2) + " 个百分点（全池极差 " + poolSpread.toFixed(2) + " 个百分点）。",
+        ]);
+      }
+
+      // View 5: Selected Stock (+ Optional 2nd Ice-vs-Fire Compare Stock) vs HS300 Normalized Curve (R10, R11, R14, R15, R17, R21, R26)
+      function renderView5() {
+        const pal = VisKit.getPalette();
+        const ax = VisKit.getAxisStyle();
+        const st = getStockByName(state.selectedStock);
+        const cmp = getCompareStock();
+        const sIdx = state.startIdx;
+        const eIdx = state.endIdx;
+
+        document.getElementById("selStockDetail").value = st.name;
+        document.getElementById("selStockCompare").value = cmp ? cmp.name : "NONE";
+        document.querySelectorAll("[data-hero-stock]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-hero-stock") === st.name);
+        });
+        document.querySelectorAll("[data-pair-a]").forEach(function (btn) {
+          const match = cmp && btn.getAttribute("data-pair-a") === st.name && btn.getAttribute("data-pair-b") === cmp.name;
+          btn.classList.toggle("active", Boolean(match));
+        });
+
+        const subDates = dates.slice(sIdx, eIdx + 1);
+        const stBase = st.navSeries[sIdx];
+        const hsBase = hs300.navSeries[sIdx];
+        const stSubNav = st.navSeries.slice(sIdx, eIdx + 1).map(function (v) { return Number((v / stBase * 100).toFixed(2)); });
+        const hsSubNav = hs300.navSeries.slice(sIdx, eIdx + 1).map(function (v) { return Number((v / hsBase * 100).toFixed(2)); });
+
+        const stWinRet = calcIntervalReturn(st, sIdx, eIdx);
+        const hsWinRet = calcIntervalReturn(hs300, sIdx, eIdx);
+        const excessWin = stWinRet - hsWinRet;
+        const isFull = sIdx === 0 && eIdx === totalDays - 1;
+        const winLabel = isFull ? "2024 全年" : dates[sIdx].slice(5) + "–" + dates[eIdx].slice(5);
+
+        let cmpSubNav = null;
+        let cmpWinRet = null;
+        let cmpExcessWin = null;
+        let pairGap = null;
+        if (cmp) {
+          const cmpBase = cmp.navSeries[sIdx];
+          cmpSubNav = cmp.navSeries.slice(sIdx, eIdx + 1).map(function (v) { return Number((v / cmpBase * 100).toFixed(2)); });
+          cmpWinRet = calcIntervalReturn(cmp, sIdx, eIdx);
+          cmpExcessWin = cmpWinRet - hsWinRet;
+          pairGap = stWinRet - cmpWinRet;
+        }
+
+        document.getElementById("titleView5").textContent = cmp
+          ? "视图 5：" + st.name + " vs " + cmp.name + "（对标沪深 300，" + winLabel + "）"
+          : "视图 5：" + st.name + " vs 沪深 300 同基点走势对照（" + winLabel + "）";
+
+        // Guaranteed-distinct, colorblind-safe line colors (max 3 lines, R11 / R14 / R15)
+        const stColor = stWinRet >= 0 ? pal.up : pal.down;
+        let cmpColor = pal.down;
+        if (cmp) {
+          const sameSign = (stWinRet >= 0 && cmpWinRet >= 0) || (stWinRet < 0 && cmpWinRet < 0);
+          cmpColor = sameSign ? "#7C3AED" : (cmpWinRet >= 0 ? pal.up : pal.down);
+        }
+
+        const markLineData = [
+          { yAxis: 100, lineStyle: { type: "dotted", color: "#94A3B8", width: 1 }, label: { formatter: "起点 100", color: ax.subTextColor, fontSize: 10 } },
+        ];
+        if (sIdx <= idx924 && eIdx >= idx924) {
+          markLineData.push({
+            xAxis: "2024-09-24",
+            lineStyle: { type: "dashed", color: "#0F172A", width: 1.3 },
+            label: { formatter: "9·24", position: "insideEndTop", color: "#0F172A", fontSize: 10.5 },
+          });
+        }
+
+        const legendItems = [st.name + "（主龙头）"];
+        const seriesItems = [
+          {
+            name: st.name + "（主龙头）",
+            type: "line",
+            data: stSubNav,
+            showSymbol: false,
+            lineStyle: { width: 2.6, color: stColor },
+            itemStyle: { color: stColor },
+            z: 5,
+            markLine: { silent: true, symbol: "none", data: markLineData },
+          },
+        ];
+
+        if (cmp) {
+          legendItems.push(cmp.name + "（对照龙头）");
+          seriesItems.push({
+            name: cmp.name + "（对照龙头）",
+            type: "line",
+            data: cmpSubNav,
+            showSymbol: false,
+            lineStyle: { width: 2.3, color: cmpColor },
+            itemStyle: { color: cmpColor },
+            z: 4,
+          });
+        }
+
+        legendItems.push("沪深300（基准）");
+        seriesItems.push({
+          name: "沪深300（基准）",
+          type: "line",
+          data: hsSubNav,
+          showSymbol: false,
+          lineStyle: { width: 1.5, type: "dashed", color: "#64748B" },
+          itemStyle: { color: "#64748B" },
+          z: 2,
+        });
+
+        chart5.setOption({
+          animationDuration: 260,
+          tooltip: {
+            trigger: "axis",
+            backgroundColor: ax.tooltipBg,
+            borderColor: ax.tooltipBorder,
+            textStyle: { color: ax.tooltipText, fontSize: 12 },
+            formatter: function (params) {
+              if (!params || !params.length) return "";
+              const d = params[0].axisValue;
+              const dIdx = dates.indexOf(d);
+              let html = '<div style="font-weight:700;margin-bottom:4px;">' + d + "</div>";
+              let vPrimary = null;
+              let vCompare = null;
+              params.forEach(function (p) {
+                const diff = Number(p.value) - 100;
+                if (p.seriesName === st.name + "（主龙头）") vPrimary = Number(p.value);
+                if (cmp && p.seriesName === cmp.name + "（对照龙头）") vCompare = Number(p.value);
+                html += "<div>" + p.marker + p.seriesName + "：<strong>" + Number(p.value).toFixed(2) + "</strong>（" + VisKit.fmtPct(diff) + "）</div>";
+              });
+              if (cmp && vPrimary !== null && vCompare !== null) {
+                const dayGap = vPrimary - vCompare;
+                html += '<div style="margin-top:3px;font-weight:600;">当日双龙头净值剪刀差：' + (dayGap >= 0 ? "+" : "") + dayGap.toFixed(2) + " 点</div>";
+              }
+              html += '<div style="color:#64748B;margin-top:3px;font-size:11px;">' + st.name + " 收盘 " + st.closeSeries[dIdx].toFixed(2) + " 元" +
+                (cmp ? " ｜ " + cmp.name + " 收盘 " + cmp.closeSeries[dIdx].toFixed(2) + " 元" : "") + "</div>";
+              return html;
+            },
+          },
+          legend: {
+            top: 2,
+            left: 8,
+            textStyle: { color: ax.textColor, fontSize: 11.5 },
+            data: legendItems,
+          },
+          grid: { left: 54, right: 20, top: 40, bottom: 28 },
+          xAxis: {
+            type: "category",
+            data: subDates,
+            boundaryGap: false,
+            axisLine: { lineStyle: { color: ax.lineColor } },
+            axisLabel: { color: ax.subTextColor, fontSize: 10.5 },
+          },
+          yAxis: {
+            type: "value",
+            name: "同基点净值（起点=100，非零）",
+            nameTextStyle: { color: ax.subTextColor, fontSize: 10.5, padding: [0, 0, 0, 56] },
+            scale: true,
+            axisLabel: { color: ax.subTextColor, fontSize: 10.5 },
+            splitLine: { lineStyle: { color: ax.splitLineColor } },
+          },
+          series: seriesItems,
+        }, true);
+
+        if (cmp) {
+          document.getElementById("stockMiniGrid").innerHTML =
+            '<div class="stock-mini-stat"><div class="lbl">' + st.name + '（' + winLabel + '）</div><div class="val ' + VisKit.clsBySign(stWinRet) + '">' + VisKit.fmtArrowPct(stWinRet) + '</div></div>' +
+            '<div class="stock-mini-stat"><div class="lbl">' + cmp.name + '（' + winLabel + '）</div><div class="val ' + VisKit.clsBySign(cmpWinRet) + '">' + VisKit.fmtArrowPct(cmpWinRet) + '</div></div>' +
+            '<div class="stock-mini-stat"><div class="lbl">双龙头区间剪刀差</div><div class="val">' + Math.abs(pairGap).toFixed(2) + ' <span style="font-size:11px;">pp</span></div></div>' +
+            '<div class="stock-mini-stat"><div class="lbl">' + st.name + ' 较沪深300</div><div class="val ' + VisKit.clsBySign(excessWin) + '">' + (excessWin >= 0 ? "+" : "") + excessWin.toFixed(2) + ' pp</div></div>' +
+            '<div class="stock-mini-stat"><div class="lbl">' + cmp.name + ' 较沪深300</div><div class="val ' + VisKit.clsBySign(cmpExcessWin) + '">' + (cmpExcessWin >= 0 ? "+" : "") + cmpExcessWin.toFixed(2) + ' pp</div></div>' +
+            '<div class="stock-mini-stat"><div class="lbl">年内最大回撤对照</div><div class="val" style="font-size:12px;">' + VisKit.fmtPct(st.maxDrawdown, 1) + ' / ' + VisKit.fmtPct(cmp.maxDrawdown, 1) + '</div></div>';
+
+          VisKit.renderAltSummary("#alt5", "视图 5（" + st.name + " vs " + cmp.name + " 双龙头对照）", [
+            "双龙头冰火同屏对照：" + st.name + "（" + st.sector + "）vs " + cmp.name + "（" + cmp.sector + "），均以区间起点 = 100 同基点展示，叠加沪深 300 基准（全图共 3 条线）。",
+            "窗口（" + dates[sIdx] + " 至 " + dates[eIdx] + "）表现：" + st.name + " " + VisKit.fmtArrowPct(stWinRet) + "，" + cmp.name + " " + VisKit.fmtArrowPct(cmpWinRet) + "，同期沪深 300 " + VisKit.fmtArrowPct(hsWinRet) + "；两只龙头区间剪刀差达 " + Math.abs(pairGap).toFixed(2) + " 个百分点。",
+            "2024 全年自然年对比：" + st.name + " " + VisKit.fmtArrowPct(st.retPrevYear) + "（9·24 前 " + VisKit.fmtPct(st.retPre924) + " / 后 " + VisKit.fmtPct(st.retPost924) + "）；" + cmp.name + " " + VisKit.fmtArrowPct(cmp.retPrevYear) + "（9·24 前 " + VisKit.fmtPct(cmp.retPre924) + " / 后 " + VisKit.fmtPct(cmp.retPost924) + "）。",
+            "风险回撤对照：" + st.name + " 年内最大回撤 " + VisKit.fmtPct(st.maxDrawdown) + "，" + cmp.name + " 年内最大回撤 " + VisKit.fmtPct(cmp.maxDrawdown) + "。",
+          ]);
+        } else {
+          document.getElementById("stockMiniGrid").innerHTML =
+            '<div class="stock-mini-stat"><div class="lbl">2024 全年涨跌</div><div class="val ' + VisKit.clsBySign(st.retPrevYear) + '">' + VisKit.fmtArrowPct(st.retPrevYear) + "</div></div>" +
+            '<div class="stock-mini-stat"><div class="lbl">相对沪深300超额</div><div class="val ' + VisKit.clsBySign(excessWin) + '">' + (excessWin >= 0 ? "+" : "") + excessWin.toFixed(2) + " pp</div></div>" +
+            '<div class="stock-mini-stat"><div class="lbl">9·24 前 / 后</div><div class="val" style="font-size:12px;">' + VisKit.fmtPct(st.retPre924, 1) + " / " + VisKit.fmtPct(st.retPost924, 1) + "</div></div>" +
+            '<div class="stock-mini-stat"><div class="lbl">年内最大回撤</div><div class="val text-down">' + VisKit.fmtPct(st.maxDrawdown) + "</div></div>" +
+            '<div class="stock-mini-stat"><div class="lbl">总市值快照</div><div class="val">' + st.totalMcapYi.toLocaleString("zh-CN") + " 亿</div></div>" +
+            '<div class="stock-mini-stat"><div class="lbl">估值快照 PE/PB</div><div class="val">' + st.peTtm + " / " + st.pb + "</div></div>";
+
+          VisKit.renderAltSummary("#alt5", "视图 5（" + st.name + " vs 沪深 300 个案对照）", [
+            "当前对比标的：" + st.name + "（" + st.code + "，所属行业：" + st.sector + "），观察窗口：" + dates[sIdx] + " 至 " + dates[eIdx] + "。",
+            "窗口内 " + st.name + " 涨跌 " + VisKit.fmtArrowPct(stWinRet) + "，同期沪深 300 涨跌 " + VisKit.fmtArrowPct(hsWinRet) + "，相对超额收益 " + (excessWin >= 0 ? "+" : "") + excessWin.toFixed(2) + " 个百分点。",
+            "全年拆分：9·24 之前 " + VisKit.fmtArrowPct(st.retPre924) + "，9·24 之后 " + VisKit.fmtArrowPct(st.retPost924) + "，2024 自然年累计 " + VisKit.fmtArrowPct(st.retPrevYear) + "。",
+            "风险与估值核查：年内最大回撤 " + VisKit.fmtPct(st.maxDrawdown) + "（" + st.maxDdPeakDate + " 至 " + st.maxDdTroughDate + "），总市值快照 " + st.totalMcapYi.toLocaleString("zh-CN") + " 亿元，PE(TTM) " + st.peTtm + "。",
+          ]);
+        }
+      }
+
+      // Shared dynamic benchmark summary for View 4 & Newsroom Citation Sync
+      function getActiveStageBenchmark() {
+        function getVal(item) {
+          return state.barMode === "brushed"
+            ? calcIntervalReturn(item, state.startIdx, state.endIdx)
+            : item[state.barMode];
+        }
+        const metaMap = {
+          retPrevYear: { label: "2024 全年自然年", rangeText: "2024-01-02 至 2024-12-31（较 2023-12-29 收盘）" },
+          retPre924: { label: "9·24 政策之前", rangeText: "2024-01-02 至 2024-09-23（较 2023-12-29 收盘）" },
+          retPost924: { label: "9·24 政策之后", rangeText: "2024-09-24 至 2024-12-31（较 2024-09-23 收盘）" },
+          brushed: { label: "视图 1 自定义刷选区间", rangeText: dates[state.startIdx] + " 至 " + dates[state.endIdx] + "（" + (state.endIdx - state.startIdx + 1) + " 个交易日）" },
+        };
+        const info = metaMap[state.barMode] || metaMap.retPrevYear;
+        const hsBench = getVal(hs300);
+        const poolRows = stocks.map(function (st) { return { stock: st, val: getVal(st) }; })
+          .sort(function (a, b) { return a.val - b.val; });
+        const poolMedian = calcMedian(poolRows.map(function (r) { return r.val; }));
+        const poolBeatCnt = poolRows.filter(function (r) { return r.val > hsBench; }).length;
+        const poolMissCnt = poolRows.length - poolBeatCnt;
+        const topRow = poolRows[poolRows.length - 1];
+        const botRow = poolRows[0];
+        const poolSpread = topRow.val - botRow.val;
+
+        const secRows = sectors.map(function (sec) { return { sector: sec, val: getVal(sec) }; })
+          .sort(function (a, b) { return a.val - b.val; });
+        const secTop = secRows[secRows.length - 1];
+        const secBot = secRows[0];
+        const secSpread = secTop.val - secBot.val;
+
+        return {
+          modeKey: state.barMode,
+          modeLabel: info.label,
+          rangeText: info.rangeText,
+          hsBench: hsBench,
+          poolMedian: poolMedian,
+          poolBeatCnt: poolBeatCnt,
+          poolMissCnt: poolMissCnt,
+          topRow: topRow,
+          botRow: botRow,
+          poolSpread: poolSpread,
+          secTop: secTop,
+          secBot: secBot,
+          secSpread: secSpread,
+        };
+      }
+
+      // Dynamic objective newsroom lead citation synced with active View 4 stage / View 1 brush / View 5 pair
+      function buildStageLeadCitation() {
+        const b = getActiveStageBenchmark();
+        const cmp = getCompareStock();
+        const st = getStockByName(state.selectedStock);
+        const lines = [
+          "【客观新闻导语｜" + b.modeLabel + "（随图表实时联动）】",
+          "统计区间 " + b.rangeText + " 内，沪深 300 涨跌幅为 " + VisKit.fmtPct(b.hsBench) + "；" +
+            "同期 18 只跨行业代表龙头涨跌幅中位数为 " + VisKit.fmtPct(b.poolMedian) + "，" +
+            "其中 " + b.poolBeatCnt + " 只跑赢沪深 300、" + b.poolMissCnt + " 只跑输基准，" +
+            "首尾个股极差达 " + b.poolSpread.toFixed(2) + " 个百分点（领涨：" + b.topRow.stock.name + " " + VisKit.fmtPct(b.topRow.val) +
+            "，末位：" + b.botRow.stock.name + " " + VisKit.fmtPct(b.botRow.val) + "）。",
+          "同期 12 个选取的行业首尾极差为 " + b.secSpread.toFixed(2) + " 个百分点（首：" + b.secTop.sector.name + " " + VisKit.fmtPct(b.secTop.val) +
+            "，尾：" + b.secBot.sector.name + " " + VisKit.fmtPct(b.secBot.val) + "）。",
+        ];
+        if (cmp) {
+          const rA = calcIntervalReturn(st, state.startIdx, state.endIdx);
+          const rB = calcIntervalReturn(cmp, state.startIdx, state.endIdx);
+          lines.push(
+            "个案双龙头对照（" + dates[state.startIdx] + "–" + dates[state.endIdx] + "）：" +
+              st.name + " " + VisKit.fmtPct(rA) + " vs " + cmp.name + " " + VisKit.fmtPct(rB) +
+              "，两者区间剪刀差 " + Math.abs(rA - rB).toFixed(2) + " 个百分点。"
+          );
+        }
+        lines.push(
+          "数据口径：" + DS.meta.priceAdjust + "；来源：腾讯财经前复权日线接口、东方财富行业市值快照；数据抓取时间：" + DS.meta.fetchedAt + "。"
+        );
+        return lines.join("\n");
+      }
+
+      // Newsroom Fact-Check Cards & Verifiable Citation Builder
+      function buildSummaryCitation() {
+        const b = getActiveStageBenchmark();
+        const sortedSec = sectors.slice().sort(function (a, b) { return b.retPrevYear - a.retPrevYear; });
+        const sortedStk = stocks.slice().sort(function (a, b) { return b.retPrevYear - a.retPrevYear; });
+        const dfcf = getStockByName("东方财富");
+        const smic = getStockByName("中芯国际");
+        const byd = getStockByName("比亚迪");
+        const moutai = getStockByName("贵州茅台");
+        const mindray = getStockByName("迈瑞医疗");
+        const tPre = getTurnoverStats(0, idxPre924End);
+        const tPost = getTurnoverStats(idx924, totalDays - 1);
+
+        return [
+          "【2024 A 股结构分化核验摘要｜客观数据引用】",
+          "0. 当前联动口径（" + b.modeLabel + "｜" + b.rangeText + "）：沪深 300 " + VisKit.fmtPct(b.hsBench) +
+            "，18 龙头中位数 " + VisKit.fmtPct(b.poolMedian) + "，" + b.poolBeatCnt + " 只跑赢 / " + b.poolMissCnt + " 只跑输沪深 300，" +
+            "首尾极差 " + b.poolSpread.toFixed(2) + " 个百分点（" + b.topRow.stock.name + " " + VisKit.fmtPct(b.topRow.val) + " vs " + b.botRow.stock.name + " " + VisKit.fmtPct(b.botRow.val) + "）。",
+          "1. 大盘分段看涨跌：2024 自然年（较 2023-12-29 收盘）沪深 300 上涨 " + VisKit.fmtPct(hs300.retPrevYear) +
+            "，但 9·24 政策节点前（含 2024-09-23，较上年末收盘）累跌 " + VisKit.fmtPct(hs300.retPre924) + "，9·24 至年末（较 9 月 23 日收盘）反弹 " + VisKit.fmtPct(hs300.retPost924) +
+            "；同期科创 50 由 " + VisKit.fmtPct(kc50Idx.retPre924) + " 转为 " + VisKit.fmtPct(kc50Idx.retPost924) + "（全年 " + VisKit.fmtPct(kc50Idx.retPrevYear) + "）。",
+          "2. 成交额切换：2024 全年沪深两市日均成交 " + DS.market.avgTurnoverYi.toFixed(2) + " 亿元；9·24 前日均 " + tPre.avg.toFixed(2) +
+            " 亿元（地量 " + DS.market.minTurnoverDay.amountYi.toFixed(2) + " 亿元 @ " + DS.market.minTurnoverDay.date + "），9·24 后日均 " +
+            tPost.avg.toFixed(2) + " 亿元（峰值 " + DS.market.peakTurnoverDay.amountYi.toFixed(2) + " 亿元 @ " + DS.market.peakTurnoverDay.date + "）。",
+          "3. 12 个选取的行业分化：全年领涨为" + sortedSec.slice(0, 3).map(function (s) { return s.name + "(" + VisKit.fmtPct(s.retPrevYear) + ")"; }).join("、") +
+            "；全年收跌为" + sortedSec.slice(-3).reverse().map(function (s) { return s.name + "(" + VisKit.fmtPct(s.retPrevYear) + ")"; }).join("、") +
+            "；首尾极差 " + (sortedSec[0].retPrevYear - sortedSec[sortedSec.length - 1].retPrevYear).toFixed(2) + " 个百分点。",
+          "4. 18 只跨行业代表龙头分化：东方财富 " + VisKit.fmtPct(dfcf.retPrevYear) + "（前 " + VisKit.fmtPct(dfcf.retPre924) + "/后 " + VisKit.fmtPct(dfcf.retPost924) + "）、" +
+            "中芯国际 " + VisKit.fmtPct(smic.retPrevYear) + "（前 " + VisKit.fmtPct(smic.retPre924) + "/后 " + VisKit.fmtPct(smic.retPost924) + "）、" +
+            "比亚迪 " + VisKit.fmtPct(byd.retPrevYear) + "（前 " + VisKit.fmtPct(byd.retPre924) + "/后 " + VisKit.fmtPct(byd.retPost924) + "）；" +
+            "同期贵州茅台 " + VisKit.fmtPct(moutai.retPrevYear) + "（前 " + VisKit.fmtPct(moutai.retPre924) + "/后 " + VisKit.fmtPct(moutai.retPost924) + "）、" +
+            "迈瑞医疗 " + VisKit.fmtPct(mindray.retPrevYear) + "（前 " + VisKit.fmtPct(mindray.retPre924) + "/后 " + VisKit.fmtPct(mindray.retPost924) + "）。" +
+            "18 只龙头首尾极差 " + (sortedStk[0].retPrevYear - sortedStk[sortedStk.length - 1].retPrevYear).toFixed(2) + " 个百分点。",
+          "数据口径：" + DS.meta.dateRange[0] + "–" + DS.meta.dateRange[1] + "（" + DS.meta.tradingDays2024 + " 交易日），" + DS.meta.priceAdjust +
+            "；来源：腾讯财经前复权日线接口、东方财富行业市值快照；抓取时间：" + DS.meta.fetchedAt + "。",
+        ].join("\n");
+      }
+
+      function buildStockCitation() {
+        const st = getStockByName(state.selectedStock);
+        const cmp = getCompareStock();
+        const sIdx = state.startIdx;
+        const eIdx = state.endIdx;
+        const winRange = dates[sIdx] + " 至 " + dates[eIdx];
+        if (cmp) {
+          const rA = calcIntervalReturn(st, sIdx, eIdx);
+          const rB = calcIntervalReturn(cmp, sIdx, eIdx);
+          const rHs = calcIntervalReturn(hs300, sIdx, eIdx);
+          return [
+            "【双龙头冰火对照核验卡｜" + st.name + "（" + st.code + "）vs " + cmp.name + "（" + cmp.code + "）】",
+            "• 观察窗口（" + winRange + "）：" + st.name + " " + VisKit.fmtPct(rA) + " vs " + cmp.name + " " + VisKit.fmtPct(rB) +
+              "（双龙头区间剪刀差 " + Math.abs(rA - rB).toFixed(2) + " 个百分点；同期沪深 300 " + VisKit.fmtPct(rHs) + "）",
+            "• " + st.name + "（" + st.sector + "）：2024 全年 " + VisKit.fmtPct(st.retPrevYear) + "（9·24 前 " + VisKit.fmtPct(st.retPre924) + " / 后 " + VisKit.fmtPct(st.retPost924) + "），最大回撤 " + VisKit.fmtPct(st.maxDrawdown),
+            "• " + cmp.name + "（" + cmp.sector + "）：2024 全年 " + VisKit.fmtPct(cmp.retPrevYear) + "（9·24 前 " + VisKit.fmtPct(cmp.retPre924) + " / 后 " + VisKit.fmtPct(cmp.retPost924) + "），最大回撤 " + VisKit.fmtPct(cmp.maxDrawdown),
+            "• 口径与来源：" + DS.meta.priceAdjust + "｜腾讯财经前复权日线接口｜抓取时间 " + DS.meta.fetchedAt,
+          ].join("\n");
+        }
+        const excessFull = st.retPrevYear - hs300.retPrevYear;
+        return [
+          "【个股事实核验卡｜" + st.name + "（" + st.code + "）】",
+          "• 所属行业：" + st.sector + "（" + st.group + "）",
+          "• 2024 自然年涨跌（前复权，较 2023-12-29）：" + VisKit.fmtPct(st.retPrevYear) + "（相对沪深 300 超额 " + (excessFull >= 0 ? "+" : "") + excessFull.toFixed(2) + " 个百分点）",
+          "• 9·24 阶段拆解：9·24 前（至 9/23）" + VisKit.fmtPct(st.retPre924) + "；9·24 后（9/24–年末）" + VisKit.fmtPct(st.retPost924),
+          "• 年内最大回撤：" + VisKit.fmtPct(st.maxDrawdown) + "（" + st.maxDdPeakDate + " 至 " + st.maxDdTroughDate + "）；年化波动率 " + st.annVol.toFixed(2) + "%",
+          "• 估值与规模快照：总市值 " + st.totalMcapYi.toLocaleString("zh-CN") + " 亿元，PE(TTM) " + st.peTtm + "，PB " + st.pb,
+          "• 出处与抓取时间：腾讯财经前复权日线及行情估值快照｜抓取时间 " + DS.meta.fetchedAt,
+        ].join("\n");
+      }
+
+      function renderLiveFactCheck() {
+        const b = getActiveStageBenchmark();
+        const cmp = getCompareStock();
+        const st = getStockByName(state.selectedStock);
+        let pairSnippet = "";
+        if (cmp) {
+          const rA = calcIntervalReturn(st, state.startIdx, state.endIdx);
+          const rB = calcIntervalReturn(cmp, state.startIdx, state.endIdx);
+          pairSnippet =
+            " ｜ <strong>双龙头对照</strong>（" + dates[state.startIdx].slice(5) + "–" + dates[state.endIdx].slice(5) + "）：" +
+            st.name + " " + VisKit.fmtArrowPct(rA) + " vs " + cmp.name + " " + VisKit.fmtArrowPct(rB) +
+            "（剪刀差 <strong>" + Math.abs(rA - rB).toFixed(2) + " pp</strong>）";
+        }
+        document.getElementById("liveStageFactCard").innerHTML =
+          '<span class="live-badge">动态联动核验 · ' + b.modeLabel + "</span>" +
+          "<strong>" + b.rangeText + "</strong>：" +
+          '沪深 300 <strong class="' + VisKit.clsBySign(b.hsBench) + '">' + VisKit.fmtArrowPct(b.hsBench) + "</strong>，" +
+          '18 只龙头池中位数 <strong class="' + VisKit.clsBySign(b.poolMedian) + '">' + VisKit.fmtArrowPct(b.poolMedian) + "</strong>，" +
+          "<strong>" + b.poolBeatCnt + " 只跑赢 / " + b.poolMissCnt + " 只跑输</strong>沪深 300，" +
+          "首尾极差 <strong>" + b.poolSpread.toFixed(2) + " 个百分点</strong>（" +
+          b.topRow.stock.name + " " + VisKit.fmtPct(b.topRow.val) + " vs " + b.botRow.stock.name + " " + VisKit.fmtPct(b.botRow.val) + "）" +
+          pairSnippet + "。";
+
+        document.getElementById("citationPreview").textContent = buildStageLeadCitation();
+      }
+
+      function renderFactCheckSection() {
+        const sortedSec = sectors.slice().sort(function (a, b) { return b.retPrevYear - a.retPrevYear; });
+        const tPre = getTurnoverStats(0, idxPre924End);
+        const tPost = getTurnoverStats(idx924, totalDays - 1);
+        const dfcf = getStockByName("东方财富");
+        const smic = getStockByName("中芯国际");
+        const byd = getStockByName("比亚迪");
+        const moutai = getStockByName("贵州茅台");
+        const mindray = getStockByName("迈瑞医疗");
+
+        document.getElementById("factGrid").innerHTML =
+          '<article class="fact-card">' +
+          '  <span class="fact-card-tag">核验事实 01 · 分段看涨跌</span>' +
+          "  <h3>沪深 300 全年涨 14.68%，但前三季度承压</h3>" +
+          "  <p>截至 2024-09-23，沪深 300 年内累跌 <strong>" + VisKit.fmtArrowPct(hs300.retPre924) + "</strong>、创业板指跌 <strong>" + VisKit.fmtArrowPct(cybIdx.retPre924) + "</strong>、科创 50 跌 <strong>" + VisKit.fmtArrowPct(kc50Idx.retPre924) + "</strong>；9·24 后分别反弹 <strong>" + VisKit.fmtArrowPct(hs300.retPost924) + "</strong> / <strong>" + VisKit.fmtArrowPct(cybIdx.retPost924) + "</strong> / <strong>" + VisKit.fmtArrowPct(kc50Idx.retPost924) + "</strong>。</p>" +
+          "</article>" +
+          '<article class="fact-card">' +
+          '  <span class="fact-card-tag">核验事实 02 · 量能换挡</span>' +
+          "  <h3>两市成交峰谷倍差达 " + (DS.market.peakTurnoverDay.amountYi / DS.market.minTurnoverDay.amountYi).toFixed(2) + " 倍</h3>" +
+          "  <p>9·24 前日均成交 <strong>" + tPre.avg.toFixed(0) + " 亿元</strong>（地量 " + DS.market.minTurnoverDay.amountYi.toFixed(2) + " 亿 @ " + DS.market.minTurnoverDay.date + "）；9·24 后日均跃升至 <strong>" + tPost.avg.toFixed(0) + " 亿元</strong>（峰值 " + DS.market.peakTurnoverDay.amountYi.toFixed(2) + " 亿 @ " + DS.market.peakTurnoverDay.date + "）。</p>" +
+          "</article>" +
+          '<article class="fact-card">' +
+          '  <span class="fact-card-tag">核验事实 03 · 12 组行业差异</span>' +
+          "  <h3>首尾行业分化 " + (sortedSec[0].retPrevYear - sortedSec[sortedSec.length - 1].retPrevYear).toFixed(2) + " 个百分点</h3>" +
+          "  <p>全年领涨：<strong>" + sortedSec[0].name + " " + VisKit.fmtArrowPct(sortedSec[0].retPrevYear) + "</strong>、" + sortedSec[1].name + " " + VisKit.fmtArrowPct(sortedSec[1].retPrevYear) + "、" + sortedSec[2].name + " " + VisKit.fmtArrowPct(sortedSec[2].retPrevYear) + "；全年收跌：<strong>" + sortedSec[sortedSec.length - 1].name + " " + VisKit.fmtArrowPct(sortedSec[sortedSec.length - 1].retPrevYear) + "</strong>、" + sortedSec[sortedSec.length - 2].name + " " + VisKit.fmtArrowPct(sortedSec[sortedSec.length - 2].retPrevYear) + "、" + sortedSec[sortedSec.length - 3].name + " " + VisKit.fmtArrowPct(sortedSec[sortedSec.length - 3].retPrevYear) + "。</p>" +
+          "</article>" +
+          '<article class="fact-card">' +
+          '  <span class="fact-card-tag">核验事实 04 · 18 龙头两极</span>' +
+          "  <h3>样本股全年表现分化</h3>" +
+          "  <p>东方财富全年 <strong>" + VisKit.fmtArrowPct(dfcf.retPrevYear) + "</strong>（9·24 后 " + VisKit.fmtPct(dfcf.retPost924) + "）、中芯国际 <strong>" + VisKit.fmtArrowPct(smic.retPrevYear) + "</strong>、比亚迪 <strong>" + VisKit.fmtArrowPct(byd.retPrevYear) + "</strong>；同期贵州茅台全年 <strong>" + VisKit.fmtArrowPct(moutai.retPrevYear) + "</strong>、迈瑞医疗 <strong>" + VisKit.fmtArrowPct(mindray.retPrevYear) + "</strong>，虽在 9·24 后双位数反弹仍未能全年回正。</p>" +
+          "</article>";
+
+        renderLiveFactCheck();
+        document.getElementById("boundaryBox").innerHTML =
+          "<strong>统计口径与数据缺失边界说明（R01 / R23）：</strong>" +
+          "① <strong>双口径对齐说明</strong>：文中自然年涨跌幅以 <code>2023-12-29</code> 收盘价为基点（如沪深 300 全年 +14.68%），折线走势图统一以 <code>2024-01-02 = 100</code> 指数化（沪深 300 较 1/2 收盘 +16.20%，因 1/2 当日回调形成差异）；" +
+          "② <strong>样本范围</strong>：展示选取的 12 个行业和 18 只样本股，不能据此推断覆盖全市场或行业成分互不重叠，总市值与 PE/PB 为抓取日快照；" +
+          "③ <strong>明确缺失边界</strong>：" + DS.meta.noteMissingData;
+      }
+
+      function copyTextToClipboard(text, okLabel) {
+        const fb = document.getElementById("copyFeedback");
+        function showDone() {
+          fb.textContent = "已复制：" + okLabel;
+          setTimeout(function () { fb.textContent = ""; }, 3000);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(showDone).catch(function () {
+            fallbackCopy(text, showDone);
+          });
+        } else {
+          fallbackCopy(text, showDone);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        cb();
+      }
+
+      // Cross-view interaction handlers (R24, R26)
+      function bindInteractions() {
+        // View 1 preset time range buttons -> sync View 4 stage & bottom fact-check lead
+        document.getElementById("ctrlView1").addEventListener("click", function (ev) {
+          const btn = ev.target.closest("[data-range-preset]");
+          if (!btn) return;
+          const key = btn.getAttribute("data-range-preset");
+          state.presetKey = key;
+          if (key === "full") {
+            state.startIdx = 0; state.endIdx = totalDays - 1; state.barMode = "retPrevYear";
+          } else if (key === "pre924") {
+            state.startIdx = 0; state.endIdx = idxPre924End; state.barMode = "retPre924";
+          } else if (key === "post924") {
+            state.startIdx = idx924; state.endIdx = totalDays - 1; state.barMode = "retPost924";
+          } else if (key === "octPeak") {
+            state.startIdx = idx924; state.endIdx = idxOctEnd; state.barMode = "brushed";
+          }
+          syncPresetButtons();
+          syncBarModeButtons();
+          renderStatusAndKPIs();
+          renderView1();
+          renderView4();
+          renderView5();
+          renderLiveFactCheck();
+        });
+
+        // View 1 dataZoom brush linking -> dynamically recalculates KPIs, View 4, View 5 & Live Fact-Check Citation
+        chart1.on("datazoom", function (ev) {
+          const opt = chart1.getOption();
+          if (!opt || !opt.dataZoom || !opt.dataZoom.length) return;
+          const dz = opt.dataZoom[0];
+          let sIdx = typeof dz.startValue === "number" ? dz.startValue : Math.round((dz.start / 100) * (totalDays - 1));
+          let eIdx = typeof dz.endValue === "number" ? dz.endValue : Math.round((dz.end / 100) * (totalDays - 1));
+          sIdx = Math.max(0, Math.min(totalDays - 2, sIdx));
+          eIdx = Math.max(sIdx + 1, Math.min(totalDays - 1, eIdx));
+          state.startIdx = sIdx;
+          state.endIdx = eIdx;
+          if (sIdx === 0 && eIdx === totalDays - 1) {
+            state.presetKey = "full";
+            state.barMode = "retPrevYear";
+          } else {
+            state.presetKey = "custom";
+            state.barMode = "brushed";
+          }
+          syncPresetButtons();
+          syncBarModeButtons();
+          renderStatusAndKPIs();
+          updateAlt1();
+          renderView4();
+          renderView5();
+          renderLiveFactCheck();
+        });
+
+        // View 2 sort controls
+        document.getElementById("ctrlView2").addEventListener("click", function (ev) {
+          const btn = ev.target.closest("[data-sector-sort]");
+          if (!btn) return;
+          state.sectorSort = btn.getAttribute("data-sector-sort");
+          document.querySelectorAll("[data-sector-sort]").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          renderView2();
+        });
+
+        // View 2 click sector -> cross-filter View 3, View 4, View 5
+        chart2.on("click", function (params) {
+          let secName = null;
+          if (params.data && params.data.sector) secName = params.data.sector.name;
+          else if (Array.isArray(params.data) && params.data[4]) secName = params.data[4];
+          else if (params.name) secName = params.name;
+          if (!secName) return;
+          state.selectedSector = state.selectedSector === secName ? "ALL" : secName;
+          const selEl = document.getElementById("selSectorFilter");
+          const hasOption = Array.from(selEl.options).some(function (o) { return o.value === state.selectedSector; });
+          selEl.value = hasOption ? state.selectedSector : "ALL";
+          if (state.selectedSector !== "ALL") {
+            const matched = stocks.filter(function (s) { return s.sector === state.selectedSector; });
+            if (matched.length) {
+              state.selectedStock = matched.slice().sort(function (a, b) { return b.retPrevYear - a.retPrevYear; })[0].name;
+            }
+          }
+          renderAllExceptChart1Zoom();
+        });
+
+        document.getElementById("btnClearSector").addEventListener("click", function () {
+          state.selectedSector = "ALL";
+          document.getElementById("selSectorFilter").value = "ALL";
+          renderAllExceptChart1Zoom();
+        });
+
+        // View 3 click scatter -> select stock in View 4 & View 5
+        chart3.on("click", function (params) {
+          if (params.seriesType !== "scatter" || !params.name) return;
+          state.selectedStock = params.name;
+          if (state.compareStock === state.selectedStock) state.compareStock = "NONE";
+          renderSelectionDependentViews();
+        });
+
+        // View 4 mode buttons -> sync View 4 & Live Fact-Check Citation
+        document.getElementById("ctrlView4").addEventListener("click", function (ev) {
+          const btn = ev.target.closest("[data-bar-mode]");
+          if (!btn) return;
+          state.barMode = btn.getAttribute("data-bar-mode");
+          syncBarModeButtons();
+          renderView4();
+          renderLiveFactCheck();
+        });
+
+        // View 4 click bar -> select stock in View 3 & View 5
+        chart4.on("click", function (params) {
+          if (!params.data || !params.data.stock) return;
+          state.selectedStock = params.data.stock.name;
+          if (state.compareStock === state.selectedStock) state.compareStock = "NONE";
+          renderSelectionDependentViews();
+        });
+
+        // Citation & export buttons
+        document.getElementById("btnCopyStageLead").addEventListener("click", function () {
+          const txt = buildStageLeadCitation();
+          document.getElementById("citationPreview").textContent = txt;
+          copyTextToClipboard(txt, "当前阶段客观新闻导语");
+        });
+        document.getElementById("btnCopySummary").addEventListener("click", function () {
+          const txt = buildSummaryCitation();
+          document.getElementById("citationPreview").textContent = txt;
+          copyTextToClipboard(txt, "专题完整事实与出处摘要");
+        });
+        document.getElementById("btnCopyStock").addEventListener("click", function () {
+          const txt = buildStockCitation();
+          document.getElementById("citationPreview").textContent = txt;
+          const cmp = getCompareStock();
+          copyTextToClipboard(txt, cmp ? state.selectedStock + " vs " + cmp.name + " 双股核验卡" : state.selectedStock + " 核验卡片");
+        });
+        document.getElementById("btnExportCsv").addEventListener("click", function () {
+          const headers = ["类别", "名称", "代码", "所属行业", "2024全年涨跌(%)", "9·24前涨跌(%)", "9·24后涨跌(%)", "最大回撤(%)", "年化波动率(%)", "总市值快照(亿元)"];
+          const rows = sectors.map(function (s) {
+            return ["行业", s.name, s.code, s.name, s.retPrevYear, s.retPre924, s.retPost924, s.maxDrawdown, s.annVol, s.totalMcapYi];
+          }).concat(stocks.map(function (st) {
+            return ["代表龙头", st.name, st.code, st.sector, st.retPrevYear, st.retPre924, st.retPost924, st.maxDrawdown, st.annVol, st.totalMcapYi];
+          }));
+          VisKit.downloadCSV("2024_A股冰火分化核查表.csv", headers, rows);
+        });
+
+        // Global Reset button (R26 / R27)
+        document.getElementById("btnResetAll").addEventListener("click", function () {
+          state.startIdx = 0;
+          state.endIdx = totalDays - 1;
+          state.presetKey = "full";
+          state.sectorSort = "retPrevYear";
+          state.selectedSector = "ALL";
+          state.barMode = "retPrevYear";
+          state.selectedStock = "东方财富";
+          state.compareStock = "NONE";
+          document.getElementById("selSectorFilter").value = "ALL";
+          document.getElementById("selStockCompare").value = "NONE";
+          document.querySelectorAll("[data-sector-sort]").forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-sector-sort") === "retPrevYear");
+          });
+          syncBarModeButtons();
+          syncPresetButtons();
+          renderAll();
+        });
+      }
+
+      function syncPresetButtons() {
+        document.querySelectorAll("[data-range-preset]").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-range-preset") === state.presetKey);
+        });
+      }
+
+      function syncBarModeButtons() {
+        document.querySelectorAll("[data-bar-mode]").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-bar-mode") === state.barMode);
+        });
+      }
+
+      function renderSelectionDependentViews() {
+        renderStatusAndKPIs();
+        renderView3();
+        renderView4();
+        renderView5();
+        renderLiveFactCheck();
+      }
+
+      function renderAllExceptChart1Zoom() {
+        renderStatusAndKPIs();
+        renderView2();
+        renderView3();
+        renderView4();
+        renderView5();
+        renderLiveFactCheck();
+      }
+
+      function renderAll() {
+        renderStatusAndKPIs();
+        renderView1();
+        renderView2();
+        renderView3();
+        renderView4();
+        renderView5();
+        renderLiveFactCheck();
+      }
+
+      // Rationale Cards (R30)
+      const rationaleCards = [
+        {
+          viewName: "2024 核心宽基指数同基点净值与两市总成交额双层联图",
+          chartType: "上下对齐共享 X 轴小多图（上层指数化折线图 + 下层零基线柱状图）",
+          encoding: "交易日期 → 共享水平位置；同基点净值（1/2=100）→ 上层垂直位置；两市成交额 → 下层零基线柱长；指数层级 → 线宽与饱和度（预注意突出沪深300与科创50）；9·24 拐点与极值 → 坐标注释层。",
+          interaction: "拖拽 dataZoom 滑块或点击阶段按钮（Explore / Filter），实时联动重算顶部 4 张 KPI 指标卡、视图 4 刷选模式及视图 5 对照区间（Connect）；悬停读取当日净值与成交额（Abstract/Elaborate）。",
+          rules: ["R04", "R10", "R11", "R17", "R18", "R20", "R21", "R24", "R26", "R29"],
+          theoryNote: "采用基期=100同起点对比（R10）；用上下独立 grid 替代同区重叠双 Y 轴分别显示两组刻度（R20）；下层成交额柱图严格零基线，上层折线显式标注非零起点（R17）；通过 9·24 前后拆分呈现阶段差异；分段比较用于检查全年汇总掩盖的差异（R21）。",
+          tradeoff: "单图聚焦 4 只宽基指数以控制预注意负荷，隐藏了具体行业板块与个股的截面对照，由视图 2、视图 3 与视图 4 在截面维度补足。",
+        },
+        {
+          viewName: "12 个选取的行业“9·24 前 vs 9·24 后”反转哑铃图",
+          chartType: "水平共同基线阶段反转哑铃图（自定义连线 + 双端点散点）",
+          encoding: "12 个选取的行业 → 垂直分类轨道；9·24 前/后累计涨跌幅 → 共享水平 0% 基准线位置；阶段前后区分 → 形状与填充（空心菱形 vs 实心圆点）；反转方向 → 发散色 + 右侧 ▲/▼ 全年冗余标签。",
+          interaction: "支持按全年涨跌、9·24 前表现、9·24 后弹性或反转跨度动态重排（Reconfigure）；点击任意行业跨视图联动高亮与筛选视图 3、视图 4 中的对应龙头（Select / Filter / Connect）。",
+          rules: ["R01", "R05", "R06", "R12", "R13", "R14", "R21", "R24", "R26"],
+          theoryNote: "依据 Cleveland & McGill 通道有效性排序，用共同基线上的水平位置精确呈现两阶段位移（R06）；采用 12 个选取行业展示样本范围（R01），直观拆解“9·24 前仅 2 行业上涨、9·24 后全面反弹但 3 行业全年仍收跌”的阶段反转真相（R21）。",
+          tradeoff: "突出 9·24 前后两段快照位移，隐藏了各行业在 242 个交易日内的逐日路径波动与总市值权重占比（总市值快照在悬停 Tooltip 与导出核查表中按需呈现）。",
+        },
+        {
+          viewName: "18 只跨行业龙头“9·24 前 vs 9·24 后”四象限分化散点图",
+          chartType: "带全年 0% 盈亏平衡曲线的四象限散点图",
+          encoding: "9·24 前涨跌幅 → X 轴位置；9·24 后涨跌幅 → Y 轴位置；5 个行业大类 → 离散定性色相（≤7 色）；报道核心主角 → 预注意直接文字标注与选中描边；全年盈亏分界 → 非线性 0% 平衡虚线。",
+          interaction: "点击任意散点持续高亮并联动更新视图 4 选中边框与视图 5 走势对照（Select / Connect）；随视图 2 行业点击自动降噪非目标行业点（Filter）；悬停查看完整双阶段数值（Abstract/Elaborate）。",
+          rules: ["R05", "R07", "R08", "R09", "R11", "R15", "R21", "R29"],
+          theoryNote: "固定散点尺寸避免面积非线性低估与误导（R08/R09）；仅按 5 大行业分组着色控制离散色相 ≤7（R15）；叠加精确的 (1+x)(1+y)=1 全年盈亏平衡曲线，让大众读者一眼理解为何茅台与迈瑞 9·24 后反弹仍全年收跌（R29）。",
+          tradeoff: "为防止文字堆叠遮挡，默认仅直接标注 5 只报道代表龙头与当前选中标的，其余标的需悬停或通过视图 4 排序条形图查看完整精确排名。",
+        },
+        {
+          viewName: "18 只跨行业代表龙头涨跌幅精确排序条形图（含双动态基准参考线与导语联动）",
+          chartType: "零基线水平双向发散排序条形图 + 动态垂直参考线注释层",
+          encoding: "代表龙头名称 → 垂直排序位置；涨跌幅（%）→ 严格从 0% 出发的水平柱长；正负方向 → 发散色（支持红绿/橙蓝色盲切换）+ ▲/▼ 文本冗余编码；沪深 300 同期基准与 18 龙头池中位数 → 两条线型/色相区分且顶部错层排布的动态垂直参考线。",
+          interaction: "一键切换“2024 全年 / 9·24 前 / 9·24 后 / 随视图 1 刷选区间”（Reconfigure），两条参考线、视图 4 基准摘要条及底部“记者配文核验导语卡片与一键复制预览”同步实时重算（Connect / Abstract-Elaborate）；支持行业过滤（Filter），点击任意条形联动视图 3 与视图 5 展开个股走势（Select / Connect）。",
+          rules: ["R06", "R11", "R12", "R13", "R14", "R17", "R21", "R23", "R24", "R26", "R27", "R29"],
+          theoryNote: "严格遵守条形图零基线铁律（R17）与共同基线对齐长度的高精度比较优势（R06）；在坐标层叠加沪深 300 同期基准线与 18 龙头中位数线并错层防遮挡（R11/R29），并与采编导语核验框实时联动（R23/R27），确保任意刷选区间都能一键输出可复核新闻数据。",
+          tradeoff: "单次展示一个时间维度的横截面排序，无法同时呈现日内起伏与回撤过程，由右侧视图 5 的同基点走势对照与最大回撤指标卡补足。",
+        },
+        {
+          viewName: "典型龙头（支持冰火双龙头同屏）vs 沪深 300 同基点走势对照",
+          chartType: "最多 3 线同基点相对走势折线图 + 动态核验指标速查格",
+          encoding: "交易日期 → 水平位置；起点=100 同基点净值 → 垂直位置；标的区分 → 粗实线（主龙头）+ 可选高区分度次实线（对照龙头，同符号时自动切换色盲安全紫色防混淆）+ 灰虚线（沪深 300 基准）；9·24 政策日 → 垂直虚线标注。",
+          interaction: "支持 5 个单股报道代表标签、3 组冰火双龙头一键预设（东方财富 vs 贵州茅台、比亚迪 vs 迈瑞医疗、中芯国际 vs 贵州茅台）及双下拉选框自由组合（Select / Explore），时间轴随视图 1 刷选同步缩放并联动高亮视图 3 对应双点（Connect），支持一键复制单股或双股剪刀差核验卡（Abstract/Elaborate）。",
+          rules: ["R10", "R11", "R14", "R15", "R17", "R21", "R22", "R23", "R26", "R28"],
+          theoryNote: "统一指数化至起点=100 消除千元股与十元股绝对价格量级差（R10）；全图严格上限 3 条曲线避免高饱和曲线缠绕（R11/R15），色板自动兼顾传统红绿与红绿色盲模式（R14），始终绑定沪深 300 基准提供客观上下文（R21）。",
+          tradeoff: "为保证大众读者一眼读清剪刀差，每次最多同屏对比 2 只龙头 + 1 条大盘基准；如需同时检验 18 只股票两两相关性，应切换至量化研究员工作台的 18×18 相关性矩阵视图。",
+        },
+      ];
+
+      // Initialize page
+      initSelectors();
+      renderEditorialLead();
+      renderFactCheckSection();
+      VisKit.renderFooterMeta("#pageFooter", DS.meta);
+      VisKit.initRationaleDrawer("#btnRationale", rationaleCards);
+      VisKit.initColorblindToggle("#btnColorblind", function () {
+        renderAll();
+      });
+      bindInteractions();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
