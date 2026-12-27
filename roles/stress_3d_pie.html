@@ -120,9 +120,9 @@
 <body>
   <header class="topbar">
     <div class="topbar-title-wrap">
-      <span class="role-badge">普通投资者 · 组合年底复盘（方案 A 替代 3D 饼图）</span>
+      <span class="role-badge">普通投资者 · 示例组合年末复盘</span>
       <h1>2024 年 12 只示例持仓权重排序与收益贡献复盘看板</h1>
-      <p class="subtitle">基于 2024 全年 242 个交易日前复权行情与沪深 300 基准，采用零基线水平排序条形图与多视图联动替代 3D 饼图</p>
+      <p class="subtitle">基于 2024 年 242 个交易日的前复权行情与沪深 300 基准，采用零基线水平排序条形图与多视图联动替代 3D 饼图</p>
     </div>
     <div class="topbar-actions">
       <a class="btn" href="../index.html">← 返回门户</a>
@@ -136,9 +136,9 @@
     <!-- 方案改向说明（R06 / R09 / R15 理论落地） -->
     <section class="method-note" aria-label="可视化编码改向说明">
       <div>
-        <strong>编码设计说明（已放弃 3D 饼图 · 遵循 R06 / R09 / R15 / R17）：</strong>
+        <strong>为什么用条形图比较权重</strong>
         <p>
-          12 只示例持仓较多，不利于用饼图精确比较，且 3D 透视可能扭曲面积与权重的对应关系。本页改用<strong>共同零基线水平排序条形图</strong>精确比较权重与收益贡献，并按 5 大行业组统一着色（5 种类别色），点击任意行业或个股即可联动全页。
+          比较 12 只持仓中接近的权重时，<strong>共同零点上的条长</strong>更容易读。3D 透视可能让近处扇区显得更大。这里用五种颜色区分行业组，点击行业或个股可联动查看相应数据。
         </p>
       </div>
       <div class="legend-inline" id="groupLegendBar" aria-label="行业大类快捷筛选"></div>
@@ -190,7 +190,7 @@
             </div>
           </div>
         </div>
-        <div id="chart2" class="chart-box portfolio-tall" role="img" aria-label="12只示例持仓收益贡献正负水平条形图，区分核心盈利拉动项与负贡献拖累项"></div>
+        <div id="chart2" class="chart-box portfolio-tall" role="img" aria-label="12只示例持仓收益贡献正负水平条形图，比较正贡献和负贡献"></div>
         <div id="alt2"></div>
       </article>
 
@@ -199,7 +199,7 @@
         <div class="vis-card-header">
           <div>
             <h2 class="vis-card-title">视图 3：5 大行业大类集中度与行业贡献对比</h2>
-            <p class="vis-card-sub" id="subView3">点击任意行业条形即可在全页聚焦该行业成分股（再次点击取消过滤）</p>
+            <p class="vis-card-sub" id="subView3">点击行业条形可突出同组股票，再次点击可取消聚焦。</p>
           </div>
           <div class="vis-controls">
             <div class="seg-group" id="sectorMetricControls" role="group" aria-label="行业对比指标切换">
@@ -550,7 +550,7 @@
           : m.top3Names + "（前 5 只合计 58.8%）";
 
         const negCount = m.activeItems.filter(function (d) { return d.contrib < 0; }).length;
-        const worstLabel = m.worstStock.contrib < 0 ? "当前区间最大负贡献拖累" : "当前区间贡献最弱标的";
+        const worstLabel = m.worstStock.contrib < 0 ? "当前区间最大负贡献" : "当前区间贡献最弱标的";
 
         kpiEl.innerHTML =
           '<article class="kpi-card">' +
@@ -675,7 +675,7 @@
         VisKit.renderAltSummary("#alt1", "12 只示例持仓权重排序（替代 3D 饼图）", [
           "12 只示例持仓权重合计 100.0%：权重最高为" + byW[0].name + "（" + byW[0].weightPct.toFixed(1) + "%）、" + byW[1].name + "（" + byW[1].weightPct.toFixed(1) + "%）与" + byW[2].name + "（" + byW[2].weightPct.toFixed(1) + "%），前三名集中度 CR3 = " + m.cr3.toFixed(1) + "%。",
           "权重最低为" + byW[11].name + "（" + byW[11].weightPct.toFixed(1) + "%）与" + byW[10].name + "（" + byW[10].weightPct.toFixed(1) + "%）；中段 4 只标的（中芯国际 8.6%、长江电力 7.8%、立讯精密 6.9%、美的集团 6.2%）相邻差值仅 0.7–0.9 个百分点，零基线水平条形图可无失真区分其排序。",
-          "当前排序口径：" + (state.sortBy === "weight" ? "按权重降序" : state.sortBy === "contrib" ? "按收益贡献降序" : "按区间涨跌幅降序") + "；横轴严格从 0% 起步（R17）。",
+          "当前排序口径：" + (state.sortBy === "weight" ? "按权重降序" : state.sortBy === "contrib" ? "按收益贡献降序" : "按区间涨跌幅降序") + "；横轴从 0% 起步。",
         ]);
       }
 
@@ -795,7 +795,7 @@
             ? "前三大正贡献来源：" + posList.slice(0, 3).map(function (d) { return d.name + " " + fmtPP(d.contrib); }).join("、") + "。"
             : "该区间内无正贡献标的。",
           negList.length
-            ? "主要负贡献拖累项：" + negList.slice(0, 3).map(function (d) { return d.name + " " + fmtPP(d.contrib); }).join("、") + "。"
+            ? "负贡献幅度较大的股票：" + negList.slice(0, 3).map(function (d) { return d.name + " " + fmtPP(d.contrib); }).join("、") + "。"
             : "该区间内所有 12 只持仓均为正贡献。",
         ]);
       }
@@ -918,7 +918,7 @@
         VisKit.renderAltSummary("#alt3", "5 大行业大类集中度与收益贡献", [
           "前两大行业组为" + gByW[0].group + "（" + gByW[0].weightPct.toFixed(1) + "%，" + gByW[0].count + " 只）与" + gByW[1].group + "（" + gByW[1].weightPct.toFixed(1) + "%，" + gByW[1].count + " 只），合计占总仓位 " + top2W + "%。",
           "其余 3 大行业：" + gByW.slice(2).map(function (g) { return g.group + " " + g.weightPct.toFixed(1) + "%（贡献 " + fmtPP(g.contrib) + "）"; }).join("；") + "。",
-          "视图横轴严守零基线（R17），并与视图 1 保持 5 色行业编码完全一致（R12/R15）。",
+          "横轴从零起绘，行业颜色与权重图一致。",
         ]);
       }
 
@@ -1035,7 +1035,7 @@
                 silent: true,
                 lineStyle: { color: pal.up, type: "dashed", width: 1.4 },
                 label: {
-                  formatter: "9·24 政策拐点",
+                  formatter: "9·24 政策日",
                   color: pal.up,
                   fontSize: 11,
                   position: "insideEndTop",
@@ -1079,9 +1079,9 @@
         }, 40);
 
         VisKit.renderAltSummary("#alt4", "示例组合、焦点个股与沪深 300 指数化走势", [
-          "本图以 2024-01-02 收盘 = 100 为统一基点（R10 统一基准，单 Y 轴避免双 Y 轴误导 R20，且明确标注纵轴非零起点 R17）。",
+          "三条线均以 2024-01-02 收盘为 100，纵轴采用非零起点。",
           "当前区间（" + dates[m.pm.startIdx] + " 至 " + dates[m.pm.endIdx] + "）：" + focus.name + " 净值由 " + focusWinStartNav.toFixed(2) + " 变动至 " + focusWinEndNav.toFixed(2) + "（区间前复权涨跌幅 " + VisKit.fmtArrowPct(focus.periodRet) + "）；12 股示例组合合成净值由 " + portWinStartNav.toFixed(2) + " 变动至 " + portWinEndNav.toFixed(2) + "（净值区间变动 " + VisKit.fmtArrowPct(portNavChg) + "）。",
-          "图中标出了 2024-09-24 至 09-30 政策窗口注释层（R29）；拖动底部时间滑块将自动联动重算全页所有视图的区间贡献。",
+          "图中标出 2024-09-24 至 09-30。拖动时间滑块可更新区间涨跌与贡献。",
         ]);
       }
 
@@ -1215,40 +1215,40 @@
       // 右侧设计理由卡侧栏（R30）
       VisKit.initRationaleDrawer("#btnRationale", [
         {
-          viewName: "12 只示例持仓权重精确排序",
-          chartType: "零基线水平排序条形图（替代原 3D 饼图请求）",
-          encoding: "示例持仓权重 weightPct → 共同零基线水平位置与长度；5 大行业组 group → 5 种离散定性色相；区间涨跌幅 → 右侧数字与 ▲/▼ 冗余标签；选中标的 → 深色边框预注意高亮。",
-          interaction: "支持按权重/贡献/涨跌幅切换排序（Reconfigure）；点击任意条形选中并联动视图 2 与视图 4（Select + Connect）；悬停查看精确排名与归因详情（Abstract/Elaborate）。",
-          rules: ["R05", "R06", "R09", "R11", "R12", "R13", "R15", "R17", "R24"],
-          theoryNote: "依据 Cleveland & McGill (1984) 与 Stevens (1957)，12 类持仓远超饼图 5 类上限，3D 体积与透视倾斜会严重扭曲近远扇区比例；共同零基线上的水平位置/长度具有最高感知精度，且 5 类行业定性色严格控制在 ≤7 色认知上限内。",
-          tradeoff: "相比矩形树图或饼图，条形图弱化了“全部 12 项拼成 100% 整体闭环”的直觉感；该部分由顶层 CR3 集中度卡与视图 3 的 5 大行业聚合占比补足。",
+          viewName: "12 只示例持仓的权重",
+          chartType: "从零起绘的水平条形图，用于替代 3D 饼图",
+          encoding: "条长表示示例权重，五种颜色区分行业组。条旁写出权重和区间涨跌，深色描边和 ★ 标出选中的股票。",
+          interaction: "可按权重、贡献或涨跌幅换行排序（Reconfigure），条长仍表示权重。点条形可选中股票，并联动贡献图和视图 4（Select／Connect）。悬停可查各项数值。",
+          rules: ["R06", "R15", "R17"],
+          theoryNote: "共同零点便于对照 12 只股票的权重，尤其是数值接近时。3D 透视会改变扇区看起来的大小。这里用五种类别色区分行业，股票则直接看行标签。",
+          tradeoff: "条形便于逐项读数，整体构成可结合顶部的前三大持仓合计权重和视图 3 的行业权重查看。",
         },
         {
-          viewName: "单股静态收益贡献拆解（百分点 pp）",
-          chartType: "零基线正负发散水平条形图",
-          encoding: "单股静态收益贡献（weightPct × 区间涨跌幅 / 100）→ 以 0 pp 为中轴的正负水平长度；盈亏方向 → A 股红涨绿跌发散色（一键切换蓝橙色盲友好）+ ▲/▼ 方向符号双通道冗余。",
-          interaction: "一键切换 2024 全年 / 9·24 政策前 / 9·24 政策后阶段（Filter / Reconfigure）；响应视图 4 时间轴刷选实时重算（Connect）；与视图 1 保持同序水平对齐。",
-          rules: ["R06", "R12", "R13", "R14", "R17", "R21", "R24", "R26"],
-          theoryNote: "遵循 R17 零基线与 R14 色盲可访问性要求；通过 9·24 前后阶段拆解观察阶段差异（R21），避免全年整体正收益掩盖前三个季度多数个股承压的事实。",
-          tradeoff: "静态期初权重归因未模拟真实盘中加减仓与分红再投（因本地数据集不含个人交易流水，按 R23 绝不编造并在页脚明示口径边界）。",
+          viewName: "单股对示例组合收益的静态贡献",
+          chartType: "从零向左右延伸的水平条形图",
+          encoding: "条的长度和方向表示期初示例权重乘以区间前复权涨跌幅，结果用百分点表示。两侧颜色和 ▲／▼ 标出正负，行序与权重图一致。",
+          interaction: "点阶段按钮或在视图 4 拖选日期可换区间（Filter／Connect）。点条形可选中股票并更新权重图和走势（Select／Connect），悬停可核对权重、涨跌幅和贡献。",
+          rules: ["R17", "R21", "R26"],
+          theoryNote: "从零向两边画，可直接比较正负贡献的大小。统一示例权重和收益区间之后，才能比较各股对组合结果的影响。切换区间会按同一口径重算。",
+          tradeoff: "这是用示例权重做的静态拆分，较大的贡献可能来自较大权重或较大涨跌幅。页面没有实际账户的交易流水，无法据此核对真实持仓盈亏。",
         },
         {
-          viewName: "5 大行业大类集中度与行业贡献对比",
-          chartType: "零基线水平条形图（双指标单轴切换）",
-          encoding: "5 大行业大类 → Y 轴分类位置；行业合计权重（%）或行业收益贡献（pp）→ 单 X 轴零基线长度；配色与视图 1 保持 100% 行业定性色一致，文字标签同时补充另一维度读数。",
-          interaction: "支持“仓位权重 / 收益贡献”切换（Encode）；点击任意行业柱条触发全页行业聚焦，视图 1 与视图 2 非目标行业降级灰化（Filter + Connect）。",
-          rules: ["R05", "R06", "R12", "R15", "R17", "R20", "R24", "R26"],
-          theoryNote: "刻意采用单轴指标切换而非重叠双轴，彻底规避双 Y 轴尺度误导风险（R20）；跨视图统一行业配色落实格式塔相似性原则（R12）。",
-          tradeoff: "行业汇总视角隐藏了同行业内部个股的巨大分化（例如大消费内贵州茅台下跌而美的集团大涨），通过点击行业柱聚焦视图 1 与视图 2 的成分股细节进行弥补。",
+          viewName: "五个行业组的权重与贡献",
+          chartType: "两项指标可切换的水平条形图，共用一条从零起算的数值轴",
+          encoding: "每行一个行业组。条长随所选指标显示合计权重（%）或收益贡献（百分点），行业色与权重图对应。标签还给出另一项数值。",
+          interaction: "用按钮切换条长所代表的指标（Encode）。点行业条或上方行业标签可聚焦该组（Select／Connect），权重图和贡献图淡化其他行业，焦点股随选择更新。再次点同一行业可取消聚焦。",
+          rules: ["R12", "R17", "R26"],
+          theoryNote: "两项指标单位不同，每次用一把从零起算的尺，标签可辅助查看另一项。各图沿用同一套行业色，点选后可回到个股查看组内差异。",
+          tradeoff: "行业总数会把组内个股的正负贡献合在一起。想看哪些个股拉高或拉低行业贡献，可在视图 1 和 2 核对。",
         },
         {
-          viewName: "示例组合 vs 焦点个股 vs 沪深 300 指数化走势",
-          chartType: "单 Y 轴同基准指数化折线图（含政策区间注释层）",
-          encoding: "242 个交易日 → X 轴区间位置；2024-01-02 = 100 指数化净值 → 单 Y 轴垂直位置（显式注明非零起点）；焦点个股采用高饱和粗线、示例组合用深炭实线、沪深 300 用低饱和灰虚线拉开视觉层级。",
-          interaction: "底部时间轴 dataZoom 刷选缩放（Explore）同步重算全页 KPI 与视图 1–3 的区间涨跌及贡献（Connect）；悬停 Tooltip 显示当日净值与前复权收盘价（Abstract/Elaborate）。",
-          rules: ["R01", "R10", "R11", "R17", "R18", "R20", "R21", "R25", "R26", "R27", "R28", "R29"],
-          theoryNote: "按 R10 的比较基准规则，将不同价位个股与大盘统一至基期=100 对比相对变动；控制纵横比避免夸大波动（R18）；通过 9·24 注释层将市场拐点与数据坐标直接绑定（R29）。",
-          tradeoff: "为避免多曲线视觉过载（R11/R15），折线图同一时刻仅高亮 1 只焦点个股对照组合与大盘；切换其他持仓走势可通过点击视图 1 或视图 2 任意条形一键完成。",
+          viewName: "示例组合、焦点股与沪深 300 走势",
+          chartType: "同基准的三线走势对照，带 9·24 标注",
+          encoding: "横轴是交易日，纵轴是以 2024-01-02 收盘为 100 的指数化数值，展示范围从非零值开始。焦点股用行业色粗线，组合用深色实线，沪深 300 用灰色虚线。",
+          interaction: "拖动底部时间滑块可缩放日期（Explore），并重算顶部指标及视图 1 至 3 的区间数据（Connect）。悬停可读取当日数据。点击前两张图中的股票可换对照对象。",
+          rules: ["R10", "R26", "R29"],
+          theoryNote: "三条线统一从同一天的 100 起步，便于比较相对变化。9·24 标注帮助定位时间。滑块同步更新区间统计，区间涨跌的起算日按相应统计口径读取。",
+          tradeoff: "组合线按 12 只示例股加权合成，个股一次只显示一只。筛选行业后，仍以原示例组合作参照，其余个股可通过条形图逐只查看。",
         },
       ]);
 
@@ -1257,7 +1257,7 @@
       const extraNote = document.createElement("div");
       extraNote.style.marginTop = "6px";
       extraNote.innerHTML =
-        "<strong>示例持仓与归因口径边界（R23 如实披露）：</strong>12 只持仓权重来自 <code>STOCK_DATASET.samplePortfolio12</code> 标注的示例组合（权重由数据构建脚本设定，不含个人实盘调仓记录）；2024 全年及 9·24 前后涨跌幅均直接读取自本地真实前复权日线数据，静态收益贡献按「期初示例权重 × 区间真实涨跌幅」计算，组合净值按 12 只标的 2024-01-02 = 100 真实净值加权合成。";
+        "<strong>示例权重与收益口径：</strong>12 只持仓权重来自 <code>STOCK_DATASET.samplePortfolio12</code> 标注的示例组合（权重由数据构建脚本设定，不含个人实盘调仓记录）；2024 全年及 9·24 前后涨跌幅均直接读取自本地真实前复权日线数据，静态收益贡献按「期初示例权重 × 区间真实涨跌幅」计算，组合走势按 12 只股票以 2024-01-02 收盘为 100 的走势加权合成。";
       document.getElementById("pageFooter").appendChild(extraNote);
 
       // 首次完整渲染

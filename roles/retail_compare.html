@@ -113,9 +113,9 @@
 <body>
   <header class="topbar">
     <div class="topbar-title-wrap">
-      <span class="role-badge">普通股民 · 桌面双股买入前对比（2024 历史表现复盘）</span>
-      <h1>招商银行（600036.SH）与 中国平安（601318.SH）2024 年涨跌幅与回撤对比</h1>
-      <p class="subtitle">面向桌面浏览器的同起点收益、阶段最大回撤与月度节奏直观比较（以沪深 300 为大盘参照，前复权日收盘口径）</p>
+      <span class="role-badge">普通股民 · 双股历史表现</span>
+      <h1>招商银行（600036.SH）与中国平安（601318.SH）2024 年涨跌幅与回撤对比</h1>
+      <p class="subtitle">用前复权收盘价比较两股的区间涨跌、最大回撤和各月表现，以沪深 300 作参照。</p>
     </div>
     <div class="topbar-actions">
       <a class="btn" href="../index.html">← 返回门户</a>
@@ -129,7 +129,7 @@
     <!-- 顶部核心结论导览（轻引导 + 留出自由探索入口，R28） -->
     <section class="lead-banner" aria-label="核心对比结论">
       <div class="lead-banner-main">
-        <h2 class="lead-banner-title" id="leadHeadline">正在从本地 2024 真实数据计算对比摘要…</h2>
+        <h2 class="lead-banner-title" id="leadHeadline">正在计算区间对比…</h2>
         <p class="lead-banner-desc" id="leadDetail"></p>
       </div>
       <div class="quick-group" aria-label="图例身份标识">
@@ -174,7 +174,7 @@
         <div class="vis-card-header">
           <div>
             <h2 class="vis-card-title">视图 1（V1）：区间累计涨跌幅走势对比（%）</h2>
-            <p class="vis-card-sub" id="subV1">将不同股价折算为同一 0% 起点的累计涨跌幅；拖动底部时间滑块可同步更新下方回撤图与右侧统计</p>
+            <p class="vis-card-sub" id="subV1">用同一基准日比较累计涨跌幅。拖动滑块可更新下方回撤和逐日涨跌统计。</p>
           </div>
           <div class="vis-controls">
             <label style="font-size:12.5px;color:var(--text-muted);cursor:pointer;">
@@ -190,8 +190,8 @@
       <article class="vis-card col-6" data-view-card="V2">
         <div class="vis-card-header">
           <div>
-            <h2 class="vis-card-title">视图 2（V2）：区间持有水下回撤对比（抗跌与挨套深度）</h2>
-            <p class="vis-card-sub" id="subV2">0% 代表处于区间阶段最高点，向下负数代表从前高跌去的百分比（越靠近 0% 越抗跌）</p>
+            <h2 class="vis-card-title">视图 2（V2）：区间持有回撤对比</h2>
+            <p class="vis-card-sub" id="subV2">0% 表示处在截至当日的区间收盘高点，负值表示比该高点低多少。</p>
           </div>
         </div>
         <div id="chartV2" class="chart-box" role="img" aria-label="招商银行与中国平安在所选区间内的逐日水下回撤对比图"></div>
@@ -203,7 +203,7 @@
         <div class="vis-card-header">
           <div>
             <h2 class="vis-card-title" id="titleV3">视图 3（V3）：2024 年 12 个月逐月涨跌幅对比（点击月份联动聚焦）</h2>
-            <p class="vis-card-sub" id="subV3">月涨跌固定以上月末收盘为基准（纵轴从 0% 起画），区间走势则按你所选的基准计算；点击任一月份可在 V1、V2 查看该月日线细节</p>
+            <p class="vis-card-sub" id="subV3">每月涨跌以上月末收盘为基准，柱子从零线画起。点月份可在 V1、V2 查看该月逐日表现。</p>
           </div>
           <div class="vis-controls">
             <select class="ctrl-select" id="selV3Mode" aria-label="切换视图3统计维度">
@@ -431,7 +431,7 @@
           "在当前所选 " + dayCount + " 个交易日内：" + ddCompareLead + "（招商银行 " +
           VisKit.fmtArrowPct(stCmb.maxDd) + "，最长 " + stCmb.maxUnderDays + " 个交易日未创新高；中国平安 " +
           VisKit.fmtArrowPct(stPa.maxDd) + "，最长 " + stPa.maxUnderDays + " 个交易日未创新高）。2024 年全年，招商银行有 " +
-          stCmb.upMonths + " 个月收涨，中国平安有 " + stPa.upMonths + " 个月收涨。中国平安单月起伏更大（9 月单月 +34.53%、3 月 -5.94%），招商银行节奏相对平稳（9 月 +19.41%、11 月 -3.06%）。可拖动下方时间滑块或点击月份试算不同买入时段。";
+          stCmb.upMonths + " 个月收涨，中国平安有 " + stPa.upMonths + " 个月收涨。9 月两股分别上涨 19.41% 和 34.53%，招行在 11 月下跌 3.06%，平安在 3 月下跌 5.94%。可拖动时间滑块或点月份，查看对应区间的涨跌和回撤。";
 
         // 更新 4 张直观 KPI 卡
         const shallowName = diffDd === 0
@@ -439,7 +439,7 @@
           : (diffDd > 0 ? "招商银行回撤更浅" : "中国平安回撤更浅");
         document.getElementById("kpiGrid").innerHTML = [
           {
-            label: "区间累计涨跌幅（谁赚得多）",
+            label: "区间累计涨跌幅",
             valHtml:
               '<span class="' + VisKit.clsBySign(stCmb.totalRet) + '">招行 ' + VisKit.fmtArrowPct(stCmb.totalRet) + "</span>" +
               ' <span style="color:var(--border);font-weight:400;">|</span> ' +
@@ -447,7 +447,7 @@
             sub: "同期沪深 300：" + VisKit.fmtArrowPct(stHs.totalRet) + "（基准：" + stCmb.baseLabel + "）",
           },
           {
-            label: "区间最大回撤（谁更抗跌）",
+            label: "区间最大回撤",
             valHtml:
               '<span class="text-down">招行 ' + VisKit.fmtArrowPct(stCmb.maxDd) + "</span>" +
               ' <span style="color:var(--border);font-weight:400;">|</span> ' +
@@ -455,7 +455,7 @@
             sub: shallowName + " ｜ 最长未创新高：招行 " + stCmb.maxUnderDays + " 日 / 平安 " + stPa.maxUnderDays + " 日",
           },
           {
-            label: "2024 月度收涨胜率（12 个月）",
+            label: "2024 年收涨月数",
             valHtml: "招行 " + stCmb.upMonths + "/12 月 <span style='color:var(--border);font-weight:400;'>|</span> 平安 " + stPa.upMonths + "/12 月",
             sub: "所选 " + dayCount + " 日：招行 涨" + stCmb.upDays + "/平" + stCmb.flatDays + "/跌" + stCmb.downDays +
               " ｜ 平安 涨" + stPa.upDays + "/平" + stPa.flatDays + "/跌" + stPa.downDays,
@@ -513,7 +513,7 @@
         });
 
         document.getElementById("subV1").textContent =
-          "当前起算基准：" + stCmb.baseLabel + " 收盘 = 0.00%（前复权）；拖动下方时间滑块可自由试算任意买入—持有窗口";
+          "当前起算基准为 " + stCmb.baseLabel + " 收盘（0.00%）。拖动滑块可查看所选区间的涨跌。";
 
         chartV1.setOption({
           animationDuration: 240,
@@ -1041,31 +1041,31 @@
       // 理由卡侧栏（R30：每张视图对应实际实现，聚焦 2–3 条核心规则）
       VisKit.initRationaleDrawer("#btnRationale", [
         {
-          viewName: "V1 区间累计涨跌幅走势对比（%）",
-          chartType: "同起点累计涨跌幅多序列折线图（配底部时间区间滑块）",
-          encoding: "交易日期 → 横轴位置；相对起算日累计涨跌幅(%) → 纵轴共同位置标尺；股票身份 → 定性颜色与点形（招行琥珀棕圆点、平安靛蓝菱形、沪深300灰虚线）",
-          interaction: "拖动时间滑块或点快捷时段筛选区间（Filter & Explore），联动重算 V2 回撤与 KPI/对照表（Connect）；切换起算基期与大盘参照显示（Reconfigure）",
+          viewName: "V1 区间累计涨跌幅对比",
+          chartType: "共用百分比纵轴的累计涨跌折线图，配时间滑块。",
+          encoding: "横轴是交易日，纵轴是相对所选基准收盘的累计涨跌幅。招商银行用琥珀棕线，中国平安用靛蓝线。短区间显示圆点和菱形，沪深 300 用灰色虚线。",
+          interaction: "拖滑块或点时段按钮查看区间（Explore / Filter），同步更新 V2、V3 的日涨跌天数模式、页首摘要和明细（Connect）。可切换基准日及沪深 300 参照线（Reconfigure）。",
           rules: ["R06", "R10", "R20"],
-          theoryNote: "两只股票绝对股价与指数点位量级不同，不用双 Y 轴叠加原始价，统一折算为明确起算基准日的累计涨跌幅放在同一纵轴精确比较。",
-          tradeoff: "弱化了每股绝对成交价格与日内高低波动；由悬浮提示、底部关键数值简表补足起止前复权收盘价，数据集不含日内开高低四价已在页脚说明。",
+          theoryNote: "R06 让两股涨跌用同一个百分比刻度读数。R10 标明按区间首日或前一交易日的收盘起算。R20 用统一的涨跌幅比较股价和指数点位的相对走势。",
+          tradeoff: "图上弱化绝对价格和盘中波动。提示可查当日收盘，明细可查起算日和期末收盘。",
         },
         {
-          viewName: "V2 区间持有水下回撤对比",
-          chartType: "逐日水下动态回撤折线/浅面积对比图（峰值标记谷底极值点）",
-          encoding: "所选区间交易日 → 横轴位置；距所选区间内已出现收盘高点的回撤百分比(≤0%) → 纵轴位置；标的身份 → 与 V1 一致的颜色与符号",
-          interaction: "随 V1 时间滑块与 V3 月份点击统一按所选区间内收盘高点重算回撤、谷底日期与最长未创新高天数（Connect）；悬停读取单日回撤深度（Abstract/Elaborate）",
-          rules: ["R04", "R06", "R26"],
-          theoryNote: "回撤统一定义为当前收盘价相对所选区间内已出现最高收盘价的回落比例（不混入区间前基准价，也不为全年单设例外），使任意子区间与全年在相同无新高时段的定义保持一致。",
-          tradeoff: "只反映所选区间内部的阶段高点回落，不计量进入区间前的历史高点；区间整体盈亏由上方 V1 累计涨跌幅曲线共同补足。",
+          viewName: "V2 区间内的回撤对比",
+          chartType: "两条带浅色填充的回撤折线，并标出各自最大回撤。",
+          encoding: "横轴是所选交易日，纵轴是收盘价距区间内已出现的最高收盘价的跌幅（%）。0% 表示处在区间截至当日的最高收盘价。沿用 V1 的两股颜色，并在最大回撤点写出简称和幅度。",
+          interaction: "拖动 V1 时间滑块或在 V3 点选月份时，按新区间重算回撤、峰谷日期和最长未创新高天数（Connect）。悬停查看逐日回撤（Abstract/Elaborate）。",
+          rules: ["R06", "R10", "R26"],
+          theoryNote: "R06 让两股在同一百分比标尺上对比回撤深度。R10 把回撤的基准限定为区间内的收盘高点。R26 让收益和回撤按同一段交易日对照。",
+          tradeoff: "区间开始前的高点和盘中波动未纳入。所选区间的起止涨跌另见 V1。",
         },
         {
-          viewName: "V3 12 个月逐月涨跌幅 / 单日涨跌五档天数并排柱状图",
-          chartType: "零基线分组并排柱状图（支持切换月度收益与单日涨跌五档天数，单列平盘）",
-          encoding: "月份（1—12月）或单日涨跌五档（大跌/小跌/平盘/小涨/大涨） → 横轴离散分类；单月涨跌幅(%)或交易日天数(天) → 纵轴从 0 起算的对齐柱高；标的身份 → 并排分组与颜色",
-          interaction: "点击任一月份柱条（Select）联动聚焦 V1、V2 查看该月日线走势（Connect）；下拉切换月度视角与单日波动天数视角（Reconfigure）",
+          viewName: "V3 月涨跌幅与日涨跌天数",
+          chartType: "零基线并排柱状图，可切换月涨跌和日涨跌天数。",
+          encoding: "横轴显示全年 12 个月，或当前区间内大跌、小跌、平盘、小涨、大涨五档。纵轴柱高表示月涨跌幅（%）或各档交易日天数。两股用并排位置和各自颜色区分。",
+          interaction: "下拉切换两种统计（Reconfigure）。月度模式点柱子选中月份（Select），V1 和 V2 切到该月（Connect），再点同一月恢复全年。日涨跌天数随所选区间更新。",
           rules: ["R06", "R10", "R17"],
-          theoryNote: "柱条严格以 0 为基线延伸（正数向上、负数向下）；月涨跌固定以上月末收盘为基准，紧邻说明上方区间走势按用户所选基准计算，避免两种基期混读。",
-          tradeoff: "按月汇总隐藏了月初与月末之间的月内折返；点击对应月份柱条即可在 V1、V2 展开该月逐日走势补足细节。",
+          theoryNote: "R06 用并排柱子和共同刻度比较两股。R17 让每根柱子从零线起画。R10 明确月涨跌固定以上月末收盘起算，V1 采用界面所选基准。",
+          tradeoff: "月度汇总隐去月内折返，按天分组也隐去了先后顺序。可用 V1、V2 查逐日走势。平盘单列，便于核对各档天数。",
         },
       ]);
 

@@ -367,7 +367,7 @@
   <header class="topbar">
     <div class="topbar-title-wrap">
       <span class="role-badge">量化研究员 · 风险与收益</span>
-      <h1>2024 A 股 18 只跨行业龙头多因子、相关性与风险收益分析工作台</h1>
+      <h1>2024 年 A 股 18 只跨行业样本的风险、收益与相关性</h1>
       <p class="subtitle">前复权日线（2024-01-02 至 2024-12-31，242 交易日）｜曲线默认 2024-01-02 = 100 指数化，同步展示较 2023-12-29 自然年涨跌幅｜夏普 Rf = 2.0%</p>
     </div>
     <div class="topbar-actions">
@@ -410,17 +410,17 @@
             <option value="1.5">≥ 1.5</option>
           </select>
 
-          <span class="ctrl-label" style="margin-left:6px;">回撤上限：</span>
-          <select id="selMaxDd" class="ctrl-select" aria-label="按最大回撤容忍上限筛选">
+          <span class="ctrl-label" style="margin-left:6px;">最大回撤：</span>
+          <select id="selMaxDd" class="ctrl-select" aria-label="按区间最大回撤筛选">
             <option value="all" selected>全部</option>
-            <option value="-30">优于 -30%</option>
-            <option value="-25">优于 -25%</option>
-            <option value="-20">优于 -20%</option>
-            <option value="-15">优于 -15%</option>
+            <option value="-30">≥ -30%</option>
+            <option value="-25">≥ -25%</option>
+            <option value="-20">≥ -20%</option>
+            <option value="-15">≥ -15%</option>
           </select>
 
           <span class="ctrl-label" style="margin-left:6px;">PE(TTM)快照：</span>
-          <select id="selMaxPe" class="ctrl-select" aria-label="按市盈率快照上限筛选">
+          <select id="selMaxPe" class="ctrl-select" aria-label="按市盈率快照筛选">
             <option value="all" selected>全部</option>
             <option value="15">≤ 15x</option>
             <option value="30">≤ 30x</option>
@@ -435,8 +435,8 @@
           <!-- JS 动态渲染，保证色点与图表定性色板一致（R12 相似性 / R15） -->
         </div>
         <div class="ctrl-group">
-          <span class="ctrl-label">数据边界提示（R23）：</span>
-          <span style="font-size:11.5px;color:var(--text-subtle);">PE(TTM)、PB 与总市值为采集时截面快照；日收益与相关矩阵随区间刷选动态重算</span>
+          <span class="ctrl-label">数据口径：</span>
+          <span style="font-size:11.5px;color:var(--text-subtle);">PE(TTM)、PB 与总市值采用采集时的快照。相关矩阵使用所选交易日的日收益。</span>
         </div>
       </div>
     </section>
@@ -457,8 +457,8 @@
       <article class="vis-card col-6" data-view-card="scatter">
         <div class="vis-card-header">
           <div>
-            <h2 class="vis-card-title">视图 1：18 只龙头股风险-收益与多因子截面散点气泡图</h2>
-            <p class="vis-card-sub">X = 区间年化波动率(%) ｜ Y = 区间指数化收益率(%) ｜ 气泡面积 ∝ 总市值(平方根校正 R08) ｜ 点击气泡设为焦点 A</p>
+            <h2 class="vis-card-title">视图 1：样本股的区间波动率、收益率与市值</h2>
+            <p class="vis-card-sub">横轴为年化波动率，纵轴为区间收益率，气泡面积与市值快照成正比。点气泡设为焦点 A。</p>
           </div>
           <div class="vis-controls">
             <label class="ctrl-label" for="selScatterColor">着色维度：</label>
@@ -473,7 +473,7 @@
             </label>
           </div>
         </div>
-        <div id="chartScatter" class="chart-box scatter-box" role="img" aria-label="18 只 A 股龙头风险收益与市值因子截面散点气泡图"></div>
+        <div id="chartScatter" class="chart-box scatter-box" role="img" aria-label="18 只 A 股样本股的区间风险、收益与市值气泡散点图"></div>
         <div id="altScatter"></div>
       </article>
 
@@ -482,7 +482,7 @@
         <div class="vis-card-header">
           <div>
             <h2 class="vis-card-title">视图 2：18×18 日收益率 Pearson 相关性矩阵热力图</h2>
-            <p class="vis-card-sub">按 5 大行业聚类排序 ｜ 固定对称发散色阶 [-1, +1]（R13/R16）｜ 点击任意格锁定股票对并联动净值与分布图</p>
+            <p class="vis-card-sub">按 5 类行业排列，色阶固定为 −1 到 +1。点格子可在净值与分布图查看对应股票。</p>
           </div>
           <div class="vis-controls">
             <span id="corrAvgBadge" class="role-badge num-mono" style="margin:0;">全池均相关 r = --</span>
@@ -490,7 +490,7 @@
         </div>
         <div id="chartCorr" class="chart-box corr-box" role="img" aria-label="18 只股票日收益率 Pearson 相关性矩阵热力图"></div>
         <div class="note-strip">
-          <strong>统计核查提示（R21）：</strong>Pearson 相关系数仅度量所选窗口内日收益率的线性共变程度，<strong>相关性不等于因果性</strong>；切换“9·24 前 / 9·24 后”可检验高 Beta 阶段系统性共振变化。
+          Pearson 相关系数描述所选区间内两股日收益的线性关系。切换“9·24 前 / 9·24 后”时，可同时核对相关系数与交易日数。涨跌原因需要其他证据。
         </div>
         <div id="altCorr"></div>
       </article>
@@ -500,7 +500,7 @@
         <div class="vis-card-header">
           <div>
             <h2 class="vis-card-title">视图 3：多股动态净值（基期 = 100）与水下回撤双联时序图</h2>
-            <p class="vis-card-sub">上下独立网格共享时间轴（禁用重叠双 Y 轴 R20）｜拖拽底部时间滑块将实时重算视图 1、视图 2、视图 4、KPI 与明细表（R26）</p>
+            <p class="vis-card-sub">上下两图按交易日对齐。拖动时间滑块可更新散点、相关矩阵、日收益分布、页首摘要和明细表。</p>
           </div>
           <div class="vis-controls">
             <select id="selNavBaseMode" class="ctrl-select" aria-label="切换净值基期归一口径">
@@ -509,7 +509,7 @@
             </select>
             <select id="selYScale" class="ctrl-select" aria-label="切换净值纵轴刻度类型">
               <option value="linear" selected>线性纵轴（明示非零起点）</option>
-              <option value="log">对数纵轴（R19 复利等距）</option>
+              <option value="log">净值对数纵轴（等距表示等倍数）</option>
             </select>
             <label class="inline-check">
               <input type="checkbox" id="chkPairMixLine" checked />
@@ -517,13 +517,13 @@
             </label>
             <label class="inline-check">
               <input type="checkbox" id="chkContextLines" checked />
-              <span>显示其余入选股背景轨迹（Focus+Context）</span>
+              <span>显示其余入选股的浅灰曲线</span>
             </label>
           </div>
         </div>
         <!-- 配对分散化检验条（随焦点 A × B 与时间窗实时重算，R21 / R26 / R27） -->
-        <div id="pairDivStrip" class="pair-div-strip" aria-live="polite" aria-label="焦点股票对 50/50 等权组合分散化检验摘要"></div>
-        <div id="chartNavDd" class="chart-box navdd-box" role="img" aria-label="多只龙头股动态指数化净值曲线与水下回撤双联时序图"></div>
+        <div id="pairDivStrip" class="pair-div-strip" aria-live="polite" aria-label="焦点股票对与 50/50 等权组合的区间表现摘要"></div>
+        <div id="chartNavDd" class="chart-box navdd-box" role="img" aria-label="多只样本股的指数化净值与水下回撤折线图"></div>
         <div id="altNavDd"></div>
       </article>
 
@@ -532,7 +532,7 @@
         <div class="vis-card-header">
           <div>
             <h2 class="vis-card-title">视图 4：日收益率分布直方图与尾部风险核验</h2>
-            <p class="vis-card-sub">纵轴（交易日频数）严格零基线（R17）｜支持单股与双系列并列分组对比 VaR(95%) 与极端跌幅天数</p>
+            <p class="vis-card-sub">柱长表示各个收益档的交易日数。可用并排柱子和表格比较两组分布，以及 P5 和单日收益 ≤ −3% 的天数。</p>
           </div>
           <div class="vis-controls">
             <select id="selHistCompareMode" class="ctrl-select" aria-label="切换分布直方图对比模式">
@@ -584,7 +584,7 @@
           </table>
         </div>
         <div class="note-strip">
-          * 标注字段（PE(TTM)、PB、总市值）为数据采集时截面估值快照，不随时间滑块改变；其余收益、波动、回撤、夏普均按当前计算区间实时重算（全年度夏普与数据集自然年口径一致，子区间采用线性年化口径，Rf = 2.0%）。
+          * PE(TTM)、PB、总市值取采集时的快照，2024 自然年涨跌取 2023-12-29 至 2024-12-31 的收盘。区间收益、年化波动、最大回撤和夏普随时间窗口更新。全年夏普沿用数据集自然年口径，子区间采用线性年化，Rf = 2.0%。
         </div>
       </article>
     </section>
@@ -653,7 +653,7 @@
       let isInternalZoomUpdate = false;
 
       // ------------------------------------------------------------------
-      // 1. 量化核心统计动态重算引擎（100% 源自真实日线数据，R01 / R23）
+      // 1. 按所选交易日重算区间统计（R01 / R23）
       // ------------------------------------------------------------------
       function calcQuantile(sortedArr, p) {
         if (!sortedArr.length) return 0;
@@ -946,7 +946,7 @@
         }
         const avgPairCorr = pairCnt > 0 ? pairSum / pairCnt : 0;
 
-        // 焦点股票对（A × B）50%/50% 日度等权再平衡组合动态重算（与 Pearson r 严格满足马科维茨方差公式）
+        // 每日将焦点 A 和 B 的收益按 50%/50% 加权，再按日累计组合净值。
         const itemA = computedList.find(function (x) { return x.name === state.focusA; }) || computedList[0];
         const itemB = computedList.find(function (x) { return x.name === state.focusB; }) || computedList[1] || computedList[0];
         const pairCorr = corrMatrix[itemA.idx][itemB.idx];
@@ -1359,7 +1359,7 @@
           "当前计算窗口（" + DATES[ctx.sIdx] + " 至 " + DATES[ctx.eIdx] + "）共有 " + activeList.length + " 只股票通过筛选，池平均年化波动率 " + avgVol.toFixed(2) + "%。",
           topRet ? ("区间收益率最高：" + topRet.name + "（" + VisKit.fmtArrowPct(topRet.windowRet) + "，年化波动 " + topRet.annVol.toFixed(2) + "%，夏普 " + topRet.sharpe.toFixed(2) + "）。") : "当前条件下无入选股票。",
           highSharpe ? ("风险调整后收益（夏普）最高：" + highSharpe.name + "（夏普 " + highSharpe.sharpe.toFixed(2) + "，最大回撤 " + highSharpe.maxDrawdown.toFixed(2) + "%）。") : "无夏普排行数据。",
-          lowVol ? ("波动率最低防御标的：" + lowVol.name + "（年化波动 " + lowVol.annVol.toFixed(2) + "%，总市值快照 " + lowVol.totalMcapYi.toFixed(1) + " 亿元）。") : "无低波动数据。",
+          lowVol ? ("区间年化波动率最低：" + lowVol.name + "（年化波动 " + lowVol.annVol.toFixed(2) + "%，总市值快照 " + lowVol.totalMcapYi.toFixed(1) + " 亿元）。") : "无可比较的波动率。",
         ]);
       }
 
@@ -1412,7 +1412,7 @@
                 "<strong>" + sA.name + "（" + sA.group + "） × " + sB.name + "（" + sB.group + "）</strong><br/>" +
                 "区间日收益率 Pearson r：<strong>" + r.toFixed(3) + "</strong><br/>" +
                 "样本窗口：" + DATES[ctx.sIdx] + " ~ " + DATES[ctx.eIdx] + "（" + ctx.nDays + " 个交易日）<br/>" +
-                "<span style='color:#64748b;font-size:11px;'>相关性不等于因果性（R21）｜点击单元格立即联动净值与分布对比</span>"
+                "<span style='color:#64748b;font-size:11px;'>点击单元格可更新净值图和日收益分布图</span>"
               );
             },
           },
@@ -1480,9 +1480,9 @@
         const pairVal = (idxA >= 0 && idxB >= 0) ? mat[idxA][idxB] : 0;
 
         VisKit.renderAltSummary("#altCorr", "视图 2：18×18 日收益率相关性矩阵", [
-          "当前计算窗口（" + DATES[ctx.sIdx] + " 至 " + DATES[ctx.eIdx] + "）18 只龙头股两两平均 Pearson 相关系数 r = " + ctx.avgPairCorr.toFixed(3) + "。",
-          "正相关性最高股票对：" + maxPair.a + " × " + maxPair.b + "（r = " + maxPair.r.toFixed(3) + "），体现强同质或同板块共振特征。",
-          "相关性最低/分散化最佳股票对：" + minPair.a + " × " + minPair.b + "（r = " + minPair.r.toFixed(3) + "）。",
+          "当前区间（" + DATES[ctx.sIdx] + " 至 " + DATES[ctx.eIdx] + "）内，18 只样本股两两平均 Pearson 相关系数 r = " + ctx.avgPairCorr.toFixed(3) + "。",
+          "相关系数最高的股票对为 " + maxPair.a + " × " + maxPair.b + "（r = " + maxPair.r.toFixed(3) + "）。",
+          "相关系数最低的股票对为 " + minPair.a + " × " + minPair.b + "（r = " + minPair.r.toFixed(3) + "）。",
           "当前聚焦股票对：" + state.focusA + " × " + state.focusB + "，r = " + pairVal.toFixed(3) + "（统计相关不代表因果关系）。",
         ]);
       }
@@ -1617,13 +1617,14 @@
 
         // 渲染视图 3 顶部“配对分散化检验条”
         if (pd) {
-          const rLevel = pd.corr < 0.25 ? "较强分散" : pd.corr < 0.55 ? "中等分散" : "较高共变";
+          const rLevel = pd.corr < 0.25 ? "低于 0.25" : pd.corr < 0.55 ? "0.25 ≤ r < 0.55" : "至少 0.55";
           const ddCls = pd.ddImprovePp >= 0 ? "text-up" : "text-down";
-          const ddSign = pd.ddImprovePp >= 0 ? "▲ 回撤收窄 +" : "▼ 回撤加深 ";
+          const ddSign = pd.ddImprovePp > 0 ? "▲ +" : pd.ddImprovePp < 0 ? "▼ " : "";
+          const volChangePct = -pd.volReductionPct;
           const mixColorDot = palette.categorical[3];
           document.getElementById("pairDivStrip").innerHTML =
             '<div class="pair-div-cell">' +
-            '  <div class="pair-div-title">配对分散化检验（点击相关矩阵切换）</div>' +
+            '  <div class="pair-div-title">两只股票与等权组合（点相关矩阵换股）</div>' +
             '  <div class="pair-div-val" style="font-size:14px;">' +
             '    <span class="group-dot" style="background:' + mixColorDot + ';margin-right:4px;"></span>' +
                  pd.itemA.name + ' [A] × ' + pd.itemB.name + ' [B]' +
@@ -1641,14 +1642,14 @@
             '  <div class="pair-div-sub">A：' + VisKit.fmtPct(pd.itemA.windowRet) + ' ｜ B：' + VisKit.fmtPct(pd.itemB.windowRet) + '</div>' +
             '</div>' +
             '<div class="pair-div-cell">' +
-            '  <div class="pair-div-title">③ 50/50 组合年化波动率（降波效果）</div>' +
-            '  <div class="pair-div-val">' + pd.mixMetrics.annVol.toFixed(2) + '% <span class="div-tag">降波 ' + pd.volReductionPct.toFixed(1) + '%</span></div>' +
-            '  <div class="pair-div-sub">单股均值 ' + pd.avgSingleVol.toFixed(2) + '% ｜ 绝对变动 ' + (pd.volDeltaPp > 0 ? "+" : "") + pd.volDeltaPp.toFixed(2) + ' pp</div>' +
+            '  <div class="pair-div-title">③ 50/50 组合年化波动率</div>' +
+            '  <div class="pair-div-val">' + pd.mixMetrics.annVol.toFixed(2) + '% <span class="div-tag">较均值 ' + (volChangePct > 0 ? "+" : "") + volChangePct.toFixed(1) + '%</span></div>' +
+            '  <div class="pair-div-sub">两股波动率均值 ' + pd.avgSingleVol.toFixed(2) + '% ｜ 差 ' + (pd.volDeltaPp > 0 ? "+" : "") + pd.volDeltaPp.toFixed(2) + ' 个百分点</div>' +
             '</div>' +
             '<div class="pair-div-cell">' +
-            '  <div class="pair-div-title">③ 50/50 组合最大回撤 vs 单股均值</div>' +
+            '  <div class="pair-div-title">④ 50/50 组合最大回撤</div>' +
             '  <div class="pair-div-val text-down">' + pd.mixMetrics.maxDrawdown.toFixed(2) + '%</div>' +
-            '  <div class="pair-div-sub">单股均值 ' + pd.avgSingleDd.toFixed(2) + '% ｜ <span class="' + ddCls + '">' + ddSign + Math.abs(pd.ddImprovePp).toFixed(2) + ' pp</span></div>' +
+            '  <div class="pair-div-sub">两股最大回撤均值 ' + pd.avgSingleDd.toFixed(2) + '% ｜ 差 <span class="' + ddCls + '">' + ddSign + pd.ddImprovePp.toFixed(2) + ' 个百分点</span></div>' +
             '</div>';
         }
 
@@ -1798,7 +1799,7 @@
         VisKit.renderAltSummary("#altNavDd", "视图 3：动态净值与水下回撤双联时序图", [
           "当前评估窗口：" + DATES[ctx.sIdx] + " 至 " + DATES[ctx.eIdx] + "（" + ctx.nDays + " 交易日），基期口径：" + (isWindowBase ? "窗口首日=100" : "2024-01-02=100") + "，纵轴：" + (isLog ? "对数坐标" : "线性坐标（非零起点）") + "。",
           "聚焦标的对比：" + focusMetrics.join("；") + "。",
-          pd ? ("配对分散化检验（" + pd.itemA.name + " × " + pd.itemB.name + "）：Pearson r = " + pd.corr.toFixed(3) + "，区间收益差（A-B）= " + pd.retSpread.toFixed(2) + " 个百分点" + "；50%/50% 日度等权组合区间收益 " + VisKit.fmtArrowPct(pd.mixMetrics.windowRet) + "、年化波动 " + pd.mixMetrics.annVol.toFixed(2) + "%（较单股均值 " + pd.avgSingleVol.toFixed(2) + "% 降波 " + pd.volReductionPct.toFixed(1) + "%）、最大回撤 " + pd.mixMetrics.maxDrawdown.toFixed(2) + "%（单股均值 " + pd.avgSingleDd.toFixed(2) + "%）。") : "",
+          pd ? ("等权组合对照（" + pd.itemA.name + " × " + pd.itemB.name + "）：Pearson r = " + pd.corr.toFixed(3) + "，区间收益差（A-B）为 " + pd.retSpread.toFixed(2) + " 个百分点。50%/50% 日度等权组合区间收益 " + VisKit.fmtArrowPct(pd.mixMetrics.windowRet) + "、年化波动 " + pd.mixMetrics.annVol.toFixed(2) + "%（两只单股的均值为 " + pd.avgSingleVol.toFixed(2) + "%）、最大回撤 " + pd.mixMetrics.maxDrawdown.toFixed(2) + "%（单股均值 " + pd.avgSingleDd.toFixed(2) + "%）。组合波动率仍可能高于波动较小的单股。") : "",
           ctx.benchObj ? ("对照基准 " + ctx.benchObj.raw.name + " 同期区间收益 " + VisKit.fmtArrowPct(ctx.benchObj.metrics.windowRet) + "，最大回撤 " + ctx.benchObj.metrics.maxDrawdown.toFixed(2) + "%。") : "当前未叠加基准指数。",
         ].filter(Boolean));
       }
@@ -1931,9 +1932,9 @@
               { k: "经验 VaR(95%) [P5]", v: st.p5.toFixed(2) + "%", c: "text-down" },
               { k: "右尾 P95 / 极大", v: "+" + st.p95.toFixed(2) + "% / +" + st.max.toFixed(2) + "%", c: "text-up" },
               { k: "日波动 Std", v: st.std.toFixed(2) + "%", c: "" },
-              { k: "极端跌幅 ≤-3% 天数", v: st.tailDrop3Days + " 天（" + tailRate + "%）", c: "text-down" },
+              { k: "单日收益 ≤ −3% 的天数", v: st.tailDrop3Days + " 天（" + tailRate + "%）", c: "text-down" },
               { k: "日均 Mean / 中位数", v: VisKit.fmtPct(st.mean, 2) + " / " + VisKit.fmtPct(st.median, 2), c: VisKit.clsBySign(st.mean) },
-              { k: "涨/跌天数（胜率）", v: st.upDays + " / " + st.downDays + "（" + winRate + "%）", c: "" },
+              { k: "涨/跌天数（收涨占比）", v: st.upDays + " / " + st.downDays + "（" + winRate + "%）", c: "" },
             ]
               .map(function (q) {
                 return (
@@ -1950,7 +1951,7 @@
             "标的：" + targetItem.name + "（" + targetItem.code + "），评估窗口 " + DATES[ctx.sIdx] + " 至 " + DATES[ctx.eIdx] + "（" + st.count + " 个交易日）。",
             "风险与尾部指标：经验 VaR(95%)（P5 分位）= " + st.p5.toFixed(2) + "%（单日极小 " + st.min.toFixed(2) + "%），右尾 P95 = +" + st.p95.toFixed(2) + "%，日波动 Std = " + st.std.toFixed(2) + "%。",
             "极端左尾频次：单日跌幅 ≤ -3% 共 " + st.tailDrop3Days + " 天（占窗口 " + tailRate + "%）。",
-            "集中趋势与胜率：日均收益 " + VisKit.fmtArrowPct(st.mean, 3) + "，中位数 " + VisKit.fmtArrowPct(st.median, 2) + "，上涨 " + st.upDays + " 天 / 下跌 " + st.downDays + " 天（胜率 " + winRate + "%）。",
+            "日均收益 " + VisKit.fmtArrowPct(st.mean, 3) + "，中位数 " + VisKit.fmtArrowPct(st.median, 2) + "，上涨 " + st.upDays + " 天 / 下跌 " + st.downDays + " 天（收涨占比 " + winRate + "%）。",
           ]);
           return;
         }
@@ -2072,13 +2073,13 @@
           '      <td class="num-mono ' + (stdDelta <= 0 ? "text-up" : "text-down") + '">' + (stdDelta <= 0 ? "▼ " : "▲ +") + stdDelta.toFixed(2) + " pp</td>" +
           "    </tr>" +
           "    <tr>" +
-          "      <td>单日跌幅 ≤ -3% 天数</td>" +
+          "      <td>单日收益 ≤ −3% 的天数</td>" +
           '      <td class="num-mono">' + s1Stats.tailDrop3Days + " 天（" + rate1 + "%）</td>" +
           '      <td class="num-mono">' + s2Stats.tailDrop3Days + " 天（" + rate2 + "%）</td>" +
           '      <td class="num-mono ' + (tailDelta <= 0 ? "text-up" : "text-down") + '">' + (tailDelta > 0 ? "+" : "") + tailDelta + " 天</td>" +
           "    </tr>" +
           "    <tr>" +
-          "      <td>日均 Mean / 胜率</td>" +
+          "      <td>日均收益 / 收涨占比</td>" +
           '      <td class="num-mono">' + VisKit.fmtPct(s1Stats.mean, 2) + " / " + win1 + "%</td>" +
           '      <td class="num-mono">' + VisKit.fmtPct(s2Stats.mean, 2) + " / " + win2 + "%</td>" +
           '      <td class="num-mono">极小 ' + s1Stats.min.toFixed(1) + "% vs " + s2Stats.min.toFixed(1) + "%</td>" +
@@ -2087,7 +2088,7 @@
           "</table>";
 
         VisKit.renderAltSummary("#altHist", "视图 4：双分布尾部风险对比（" + s1Name + " vs " + s2Name + "）", [
-          "对比窗口：" + DATES[ctx.sIdx] + " 至 " + DATES[ctx.eIdx] + "（" + ctx.nDays + " 个交易日），采用严格零基线并列分组直方图避免半透明重叠混淆。",
+          "所选区间为 " + DATES[ctx.sIdx] + " 至 " + DATES[ctx.eIdx] + "，共 " + ctx.nDays + " 个交易日。并排柱子从 0 天开始画。",
           s1Name + "：经验 VaR(95%)[P5] = " + s1Stats.p5.toFixed(2) + "%，P95 = +" + s1Stats.p95.toFixed(2) + "%，日波动 Std = " + s1Stats.std.toFixed(2) + "%，单日跌幅 ≤ -3% 共 " + s1Stats.tailDrop3Days + " 天（" + rate1 + "%）。",
           s2Name + "：经验 VaR(95%)[P5] = " + s2Stats.p5.toFixed(2) + "%，P95 = +" + s2Stats.p95.toFixed(2) + "%，日波动 Std = " + s2Stats.std.toFixed(2) + "%，单日跌幅 ≤ -3% 共 " + s2Stats.tailDrop3Days + " 天（" + rate2 + "%）。",
           "尾部变化（右 - 左）：VaR(95%) 变动 " + (varDelta >= 0 ? "+" : "") + varDelta.toFixed(2) + " pp，日波动变动 " + (stdDelta >= 0 ? "+" : "") + stdDelta.toFixed(2) + " pp，极端跌幅天数变化 " + (tailDelta > 0 ? "+" : "") + tailDelta + " 天。",
@@ -2453,49 +2454,49 @@
 
       VisKit.initRationaleDrawer("#btnRationale", [
         {
-          viewName: "18 只龙头股风险-收益与多因子截面散点气泡图",
-          chartType: "二维多因子散点气泡图（Bubble Scatter）",
-          encoding: "区间年化波动率(%) → X 轴空间位置；区间指数化收益率(%) → Y 轴空间位置；总市值快照(亿元) → 气泡面积（半径严格按平方根 √市值 映射）；行业大类 / 夏普 / PE(TTM) → 可切换色相（定性/发散/顺序色板）。",
-          interaction: "支持按行业大类、夏普、回撤与 PE 门槛筛选（Filter）；切换着色维度（Encode）；点击任意气泡设为焦点 A 并同步联动净值与分布图（Select / Connect）；悬停查看双口径收益率与估值快照（Abstract/Elaborate）。",
-          rules: ["R01", "R05", "R07", "R08", "R09", "R11", "R13", "R15", "R24"],
-          theoryNote: "遵循 Cleveland & McGill 通道有效性排序，将核心风险-收益映射到最高精度的 X/Y 空间位置；气泡半径严格按平方根校正避免视觉夸大，且类别色严格控制在 5 组以内（约六类的项目建议）。",
-          tradeoff: "单张截面气泡图隐藏了收益率的时间路径与盘中回撤过程，且面积感知受斯蒂文思幂定律（p≈0.7）影响不适合精确读市值；由视图 3（时序净值与水下回撤）及右下角可排序因子明细表予以补足。",
+          viewName: "V1 18 只样本股的风险与收益",
+          chartType: "二维气泡散点图，可切换气泡着色字段。",
+          encoding: "横轴表示所选区间的年化波动率，纵轴表示区间净值收益率，单位均为 %。气泡面积表示总市值快照（亿元）。颜色可表示五类行业、区间夏普比率或 PE(TTM) 快照，分别用定性、发散和顺序色。",
+          interaction: "按行业、夏普、回撤或 PE 筛选（Filter），可保留落选股票的灰点。切换着色字段（Encode），悬停查数（Abstract/Elaborate）。点气泡将该股设为焦点 A，同步更新净值、回撤和分布（Select / Connect）。",
+          rules: ["R07", "R08", "R26"],
+          theoryNote: "R07 把核心的波动和收益放在坐标轴上，颜色只表示当前所选字段。R08 将气泡直径按市值的平方根计算，使面积与市值成正比。R26 将点中的股票带入其他视图。",
+          tradeoff: "散点仅呈现该区间的汇总结果，走势见视图 3。气泡面积适合粗看规模，准确市值见悬停提示和明细表。",
         },
         {
-          viewName: "18×18 日收益率 Pearson 相关性矩阵热力图",
-          chartType: "对称矩阵热力图（Correlation Matrix Heatmap）",
-          encoding: "股票池 18 只标的（按 5 大行业聚类排序）→ X/Y 离散位置；区间日收益率 Pearson 相关系数 [-1, +1] → 对称中性中点发散色阶（绿-灰-红，色盲模式一键切换为蓝-灰-橙）+ 单元格精确数值标签。",
-          interaction: "随时间轴刷选或“9·24 前/后”预设实时重算全部 18×18 相关系数（Explore / Filter）；点击任意非对角单元格即锁定该股票对为焦点 A × B 并联动刷新净值曲线与分布直方图（Select / Connect）。",
-          rules: ["R05", "R13", "R14", "R16", "R21", "R24", "R26"],
-          theoryNote: "禁用亮度非单调的彩虹色板（Borland & Taylor 2007），锁定 [-1, +1] 对称零点避免夸大弱相关；显式批注“相关性不等于因果性”，并通过 9·24 前后动态重算观察相关性在不同阶段的变化；比较时需同时核对区间长度和样本数。",
-          tradeoff: "Pearson 相关系数仅刻画线性共变，无法反映极端行情下的非对称尾部相依或领先滞后关系；点击任意股票对后可通过视图 3 双股净值/回撤走势与视图 4 日收益尾部直方图做进一步核验。",
+          viewName: "V2 18 只股票的日收益相关性",
+          chartType: "18×18 对称矩阵热力图。",
+          encoding: "两轴是同样按五类行业排列的股票。格子用颜色和数值显示所选区间日收益的 Pearson 相关系数。色阶以 0 为中点，固定为 −1 到 +1，色盲友好模式使用蓝、灰、橙。",
+          interaction: "拖主时间轴或切到 9·24 前后时段，矩阵按当前交易日重算（Explore / Filter）。点非对角格选一对股票，点对角格聚焦该股票，并更新净值、回撤与分布视图（Select / Connect）。",
+          rules: ["R13", "R21", "R26"],
+          theoryNote: "R13 用发散色区分正相关和负相关，固定色阶让各时段可比。R21 将相关系数限于当前样本的线性关系，比较时也要看交易日数。R26 用点中的股票对联动其他图。",
+          tradeoff: "系数汇总了同日线性关系，无法单独说明领先滞后、极端日的共同波动或涨跌原因。选定股票后可看净值、回撤和日收益分布。",
         },
         {
-          viewName: "多股动态净值（基期=100）与水下回撤双联时序图（含配对分散化检验条）",
-          chartType: "上下对齐共享 X 轴折线 + 回撤面积小多图（Stacked Shared-X Small Multiples）+ 顶部配对分散化 KPI 检验条",
-          encoding: "242 个交易日 → 共享 X 轴；指数化净值（基期=100）→ 上方独立网格 Y 轴位置；水下回撤(%) → 下方独立网格 Y 轴位置与浅色填充；最多 4 只聚焦单股采用实线高区分度色相，50%/50% 日度等权组合采用长虚线独立紫色（色盲安全），基准指数采用灰虚线，其余入选股以低透明度浅灰作 Focus+Context 背景；顶部检验条用颜色 + ▲/▼ 符号冗余呈现 r、A-B 收益差及降波/回撤改善幅度。",
-          interaction: "拖拽底部 dataZoom 时间轴滑块同步实时重算全局 4 视图、配对分散化检验条、KPI 与明细表（Explore / Filter / Connect）；一键勾选叠加或隐藏 50%/50% 等权组合净值与回撤虚线，并支持切换基期归一口径与线性/对数坐标（Encode / Reconfigure / Abstract-Elaborate）。",
-          rules: ["R10", "R11", "R12", "R14", "R15", "R17", "R18", "R19", "R20", "R21", "R26", "R27", "R28"],
-          theoryNote: "统一基期，比较相对变化；严格禁用重叠双 Y 轴改用独立 gridIndex 上下对齐；50%/50% 组合采用日度等权再平衡（r_p = 0.5 r_A + 0.5 r_B），与上方展示的 Pearson r 严格满足马科维茨方差降波恒等式，且总高亮色相仍 ≤ 6（作为项目配色建议）。",
-          tradeoff: "50%/50% 日度等权再平衡假设零交易佣金、零冲击成本且忽略涨跌停成交限制，实际实盘再平衡会产生一定换手磨损；同时前景彩色单股上限为 4 条，其余标的需通过明细表勾选或背景灰线观察。",
+          viewName: "V3 净值、回撤与 50/50 组合对照",
+          chartType: "共享日期的上下折线图，下图浅色填充，顶部列出组合对照指标。",
+          encoding: "上图纵轴是以基日为 100 的净值，下图纵轴是回撤（%）。最多四只单股用彩色实线，模拟组合用紫色长虚线，基准用灰虚线。其余入选股可在净值图用浅灰线显示。顶部列出相关、收益差、组合波动率和回撤。",
+          interaction: "拖时间滑块重算散点、相关矩阵、分布和明细（Explore / Filter / Connect）。可显示或隐藏组合与背景线，切换净值基日（Reconfigure），也可切换净值的线性或对数刻度（Encode）。",
+          rules: ["R10", "R19", "R20", "R26"],
+          theoryNote: "R10 给净值统一基日。R19 的对数刻度用于正净值，下方仍用线性刻度显示回撤。R20 用两个绘图区对齐日期。R26 让各图使用同一区间。组合的日收益是两股日收益的平均值。按组合方差公式，单股波动大小和两股一起涨跌的程度都会影响组合波动。",
+          tradeoff: "组合波动率与两只单股波动率的均值比较，组合仍可能比波动较小的那只更不稳定。模拟按每日再平衡，未计交易成本、冲击成本和涨跌停成交限制。",
         },
         {
-          viewName: "日收益率分布直方图与尾部风险双分布对比",
-          chartType: "严格零基线单系列 / 双系列并列分组直方图（Grouped Zero-Baseline Histogram）+ 尾部风险对照表",
-          encoding: "日收益率分箱区间 → X 轴有序位置；各区间交易日频数（天）→ 共同零基线并列柱体高度（最高精度长度通道，禁用半透明重叠堆叠）；单标的模式以红/绿（色盲模式橙/蓝）区分涨跌分箱，双分布对比模式复用与视图 3 完全一致的色盲安全色相（焦点 A 蓝 / 焦点 B 橙 / 50/50 组合紫，符合格式塔相似性 R12）并叠加 ▲/▼ 符号冗余呈现经验 VaR(95%)[P5]、P95、Std 与 ≤-3% 极端跌幅天数差值。",
-          interaction: "通过右上角下拉一键切换「单标的分布 / 焦点 A vs 焦点 B / 焦点 A vs 50/50 组合」（Reconfigure / Encode）；联动相关性矩阵、散点图与主时间轴 dataZoom 实时重算双方尾部风险指标（Select / Filter / Connect / Abstract-Elaborate）。",
-          rules: ["R06", "R12", "R13", "R14", "R17", "R24", "R26", "R27"],
-          theoryNote: "严格遵守柱状图零基线约束（yAxis min: 0，不截断轴）；采用并列分组柱而非半透明重叠面积，避免色相混合导致频数读数失真；并在下方分位数对照表中显式并列经验 VaR(95%)（P5）与单日 ≤-3% 极端尾部天数以量化分散化削尾效果。",
-          tradeoff: "直方图丢失了极端单日跌幅发生的具体交易日期序列，且有限样本下的经验 VaR(95%) 仅给出 5% 分位阈值而未直接计算超出 VaR 的条件期望损失（CVaR/ES）；可结合视图 3 回撤时序与表中单日极小跌幅辅助评估极端尾部严重度。",
+          viewName: "V4 日收益分布与低分位对照",
+          chartType: "单组或双组并排的频数直方图，配分位数对照表。",
+          encoding: "横轴是日收益率区间，纵轴是各档交易日数，柱子从零线起画。单标的按收益区间的正负着色，双组用颜色和图例区分两股或模拟组合。下方显示 P5、P95、日收益标准差和单日收益 ≤ −3% 的天数等。",
+          interaction: "下拉可选一只股票、焦点 A 和 B，或焦点 A 和 50/50 组合（Reconfigure / Encode）。焦点和日期随散点、相关矩阵及主时间轴联动，分布和统计同步更新（Select / Filter / Connect）。",
+          rules: ["R06", "R17", "R26"],
+          theoryNote: "R06 用并排柱长比较同一收益档的天数。R17 保留零线，使柱长与频数成比例。R26 让筛选时间或换股后的分布和表格同时更新。",
+          tradeoff: "分组隐藏了极端收益发生的日期。表里的经验 VaR(95%) 用样本第 5 百分位数（P5）表示，反映所选样本，也未计量超过该损失阈值时的平均损失。",
         },
         {
-          viewName: "可排序多因子统计明细表与可复现 CSV 导出",
-          chartType: "交互式可排序数据表（Sortable Data Table）",
-          encoding: "精确数值与 ▲/▼ 方向符号冗余编码，同步并列区间指数化收益率与较 2023-12-29 自然年涨跌幅；明确以星号区分实时重算指标与截面估值快照。",
-          interaction: "点击任意列标题升降序重排（Reconfigure）；点击行聚焦至视图 3 与视图 4（Select / Connect）；勾选框增删置顶对比曲线；一键导出首三列即包含「窗口起止」「交易日数」「基准口径标记（复权/基期/基准/Rf/全部筛选条件）」及经验 VaR(95%) 与 ≤-3% 极端跌幅天数的 UTF-8 CSV（Abstract/Elaborate）。",
-          rules: ["R01", "R04", "R08", "R12", "R23", "R25", "R27", "R28", "R30"],
-          theoryNote: "契合专业量化研究员强读者驱动工作流，补足散点气泡面积与热力图色阶的精确数值查表短板；CSV 首列固化完整可复现元数据，确保离线底稿脱离网页仍可独立核验复现。",
-          tradeoff: "表格无法直观展现多维聚类与时间演化形态，仅作为图形概览后的精确核查与下游研究数据导出层（Overview first → Details-on-demand）。",
+          viewName: "V5 因子明细表与 CSV 导出",
+          chartType: "可排序的筛选结果表，支持导出 CSV。",
+          encoding: "同一行用数值并列区间收益、自然年涨跌、年化波动、最大回撤和夏普等指标，收益数值配有方向箭头。PE(TTM)、PB 和市值列用星号标出采集时的快照。",
+          interaction: "点列标题排序（Reconfigure），点一行将股票带入净值、回撤和分布图（Select / Connect），勾选可增加或移除对比曲线。CSV 按当前筛选结果导出，附窗口、交易日数、基准口径和低分位统计。",
+          rules: ["R10", "R23", "R25"],
+          theoryNote: "R10 分开列示当前区间收益和较 2023-12-29 的自然年涨跌。R23 标记快照，并随 CSV 提供复权、净值基期、基准、无风险利率和筛选条件。R25 用表格补充图上的精确读数。",
+          tradeoff: "表格侧重核对数值，多只股票的走势、聚集和日收益分布仍在前面各图查看。",
         },
       ]);
 
