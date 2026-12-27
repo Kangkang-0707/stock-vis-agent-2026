@@ -1193,10 +1193,10 @@
           ? {
               symbol: ["none", "none"],
               silent: true,
-              lineStyle: { color: theme.alert, type: "dashed", width: 1.9 },
+              animation: false, lineStyle: { color: theme.alert, type: "dashed", width: 1.9 },
               label: {
                 show: true,
-                position: "insideEndTop",
+                position: "end", rotate: 0, distance: 5,
                 formatter: markText,
                 color: theme.alertText,
                 fontSize: 11,
@@ -1214,7 +1214,7 @@
 
         chartRisk.setOption({
           backgroundColor: "transparent",
-          grid: { left: 112, right: 64, top: 20, bottom: 38 },
+          grid: { left: 112, right: 64, top: 28, bottom: 38 },
           tooltip: {
             trigger: "axis",
             axisPointer: { type: "shadow" },
@@ -1253,7 +1253,7 @@
               data: barData,
               label: {
                 show: true,
-                position: metric === "ret" ? "right" : "right",
+                position: "right", textBorderColor: "#0f172a", textBorderWidth: 2,
                 color: "#e2e8f0",
                 fontSize: 11,
                 fontFamily: "Consolas, monospace",
